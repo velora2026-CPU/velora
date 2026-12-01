@@ -213,6 +213,7 @@ window.VELORA_CONFIG = {
 
   token: {
     symbol: "VELORA",
+    chain: "Robinhood Chain",
     launched: false,       // keep false until the official launch
     contractAddress: "",   // filled in at launch
     buyUrl: "",            // e.g. a DEX swap link
@@ -226,6 +227,7 @@ window.VELORA_CONFIG = {
 | `x` | Every X / Twitter button on the landing page and in the app |
 | `github` | Every GitHub button |
 | `token.symbol` | Token ticker shown across the site |
+| `token.chain` | Network the token launches on, shown on the token page, sidebar and docs |
 | `token.launched` | While `false`, **no contract address is shown anywhere** and "Buy" becomes "Get notified" |
 | `token.contractAddress` | Shown only when `launched` is `true` |
 | `token.buyUrl` | Target of the Buy button after launch |

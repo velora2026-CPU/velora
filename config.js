@@ -12,6 +12,7 @@ window.VELORA_CONFIG = {
   // yang ditampilkan di mana pun, dan tombol Buy berubah jadi "Get notified".
   token: {
     symbol: "VELORA",
+    chain: "Robinhood Chain", // network the token will launch on
     launched: false,
     contractAddress: "",   // isi setelah token launch
     buyUrl: "",            // contoh: link DEX swap

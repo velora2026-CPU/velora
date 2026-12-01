@@ -504,7 +504,7 @@ PAGES.ask = (v, _, params) => {
         <div class="kv"><span>Model network</span><b>14 forecasters</b></div>
         <div class="kv"><span>Price data</span><b>Simulated feed</b></div>
         <div class="kv"><span>Forecasts</span><b>Baseline ensemble</b></div>
-        <div class="kv"><span>Token</span><b style="color:var(--warn)">Pre-launch</b></div></div>
+        <div class="kv"><span>Token</span><b style="color:var(--warn)">Pre-launch · ${TOKEN.chain || 'Robinhood Chain'}</b></div></div>
       <div class="card"><div class="hd">Watch <span class="sub">live</span></div><div class="watch" id="watch"></div></div>
       <div class="card"><div class="hd">Shortcuts</div>
         <div class="kv"><span>Command palette</span><b>Ctrl K</b></div><div class="kv"><span>Send</span><b>↵</b></div><div class="kv"><span>New line</span><b>⇧↵</b></div><div class="kv"><span>Search</span><b>/</b></div></div>
@@ -581,7 +581,7 @@ function answer(raw) {
   const has = (...w) => w.some(x => q.includes(x));
   if (has('velora', 'velora token', 'contract', ' ca', 'launch', 'airdrop', 'presale') && !syms.length) {
     out.kind = 'token';
-    out.text.push(`The $${TOKEN.symbol} token has <b>not launched yet</b>, and there is no official contract address. Anyone sharing a "CA" or presale link right now is not affiliated with Velora.`);
+    out.text.push(`The $${TOKEN.symbol} token will launch on <b>${TOKEN.chain || 'Robinhood Chain'}</b>. It has <b>not launched yet</b>, and there is no official contract address. Anyone sharing a "CA" or presale link right now is not affiliated with Velora.`);
     out.text.push('The launch will be announced on the official channels linked in this app, and the address will appear on the $' + TOKEN.symbol + ' page at the same moment. Until then, the forecast network runs on testnet and every feature here is free to use.');
     out.html = `<button class="btn sm solid" data-go="#/token">Get launch alerts</button> <button class="btn sm" data-go="#/docs/tokenomics">Read tokenomics</button>`;
     out.sources = ['token status', 'docs'];
@@ -787,20 +787,20 @@ PAGES.token = v => {
   const subs = store.get('subs', []);
   const live = TOKEN.launched && TOKEN.contractAddress;
   v.innerHTML = `<div class="page" style="max-width:1100px">
-    <div class="ph"><div><div class="tags">${live ? '<span class="pill live">● Live</span>' : '<span class="pill warn">● Pre-launch</span>'}<span class="pill">$${TOKEN.symbol}</span></div><h1>$${TOKEN.symbol} token</h1><p>The utility token for the Velora forecast network: pay per call for forecasts, stake to rank models, and share in protocol fees.</p></div></div>
+    <div class="ph"><div><div class="tags">${live ? '<span class="pill live">● Live</span>' : '<span class="pill warn">● Pre-launch</span>'}<span class="pill">$${TOKEN.symbol}</span><span class="pill">${TOKEN.chain || 'Robinhood Chain'}</span></div><h1>$${TOKEN.symbol} token</h1><p>The utility token for the Velora forecast network, launching on ${TOKEN.chain || 'Robinhood Chain'}: pay per call for forecasts, stake to rank models, and share in protocol fees.</p></div></div>
     <div class="grid g-main">
       <div class="grid" style="align-content:start">
         ${live ? `<div class="card"><div class="hd">Contract</div><div class="bd" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><code class="mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(TOKEN.contractAddress)}</code><button class="btn sm" id="cpy">${icon(I.copy)}Copy</button>${TOKEN.buyUrl ? `<a class="btn sm solid" target="_blank" rel="noopener" href="${esc(TOKEN.buyUrl)}">Buy ↗</a>` : ''}${TOKEN.explorerUrl ? `<a class="btn sm" target="_blank" rel="noopener" href="${esc(TOKEN.explorerUrl)}">Explorer ↗</a>` : ''}</div></div>`
         : `<div class="call warn">${icon(I.shield)}<div><b>Not launched. No contract address exists yet.</b><p class="muted">Any "CA", presale or airdrop link you see today is not from Velora. The real address will be published here and on our official X account @VeloraLabs at the same moment.</p></div></div>`}
         <div class="card"><div class="hd">Launch roadmap</div>
-          ${[['Website & research app', 'Live', 1], ['Forecast Arena (testnet)', 'Live', 1], ['Subnet testnet with 14 forecasters', 'In progress', .5], ['Independent security audit', 'Scheduled', 0], ['$' + TOKEN.symbol + ' token generation', 'Pending', 0], ['Mainnet scoring + pay-per-call API', 'Pending', 0]].map(([t, s, d]) => `<div class="kv"><span style="display:flex;gap:10px;align-items:center;color:var(--text)"><span style="width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;${d === 1 ? 'background:var(--up);color:#0a0b0e' : d ? 'border:2px solid var(--warn)' : 'border:1px solid var(--line3)'}">${d === 1 ? '✓' : ''}</span>${t}</span><b class="${d === 1 ? 'up' : ''}" style="${d === .5 ? 'color:var(--warn)' : d ? '' : 'color:var(--muted)'}">${s}</b></div>`).join('')}</div>
+          ${[['Website & research app', 'Live', 1], ['Forecast Arena (testnet)', 'Live', 1], ['Subnet testnet with 14 forecasters', 'In progress', .5], ['Independent security audit', 'Scheduled', 0], ['$' + TOKEN.symbol + ' token generation on ' + (TOKEN.chain || 'Robinhood Chain'), 'Pending', 0], ['Mainnet scoring + pay-per-call API', 'Pending', 0]].map(([t, s, d]) => `<div class="kv"><span style="display:flex;gap:10px;align-items:center;color:var(--text)"><span style="width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;${d === 1 ? 'background:var(--up);color:#0a0b0e' : d ? 'border:2px solid var(--warn)' : 'border:1px solid var(--line3)'}">${d === 1 ? '✓' : ''}</span>${t}</span><b class="${d === 1 ? 'up' : ''}" style="${d === .5 ? 'color:var(--warn)' : d ? '' : 'color:var(--muted)'}">${s}</b></div>`).join('')}</div>
         <div class="card"><div class="hd">Utility</div><div class="bd grid" style="grid-template-columns:1fr 1fr;gap:10px">
           ${[['Pay per call', 'Settle forecast API and oracle reads in $' + TOKEN.symbol + ' at a discount to stablecoins.'], ['Stake on models', 'Back forecasters you trust; stake weight boosts their ranking signal.'], ['Fee share', 'A share of API and mirror fees flows to stakers. No inflationary rewards.'], ['Governance', 'Vote on supported tokens, scoring parameters and treasury use.']].map(([t, d]) => `<div style="padding:12px;border:1px solid var(--line);border-radius:10px"><b>${t}</b><p class="muted" style="font-size:12.5px;margin-top:4px">${d}</p></div>`).join('')}</div></div>
       </div>
       <div class="grid" style="align-content:start">
         <div class="card"><div class="hd">Launch alerts</div><form class="bd" id="nf"><p class="muted" style="margin-bottom:10px">Get one email the moment $${TOKEN.symbol} goes live, with the verified contract address.</p><input class="input" id="ne" type="email" placeholder="you@domain.com" required><button class="btn solid block lg" style="margin-top:10px">Notify me</button><p class="muted" style="font-size:11.5px;margin-top:8px" id="nmsg">${subs.length ? '✓ You are on the list.' : ''}</p></form></div>
         <div class="card"><div class="hd">Token facts</div>
-          <div class="kv"><span>Ticker</span><b>$${TOKEN.symbol}</b></div><div class="kv"><span>Total supply</span><b>1,000,000,000</b></div><div class="kv"><span>Inflation</span><b>0%</b></div><div class="kv"><span>Team vesting</span><b>12m cliff · 36m</b></div><div class="kv"><span>Contract</span><b style="color:var(--warn)">${live ? short(TOKEN.contractAddress) : 'Not deployed'}</b></div>
+          <div class="kv"><span>Ticker</span><b>$${TOKEN.symbol}</b></div><div class="kv"><span>Network</span><b>${TOKEN.chain || 'Robinhood Chain'}</b></div><div class="kv"><span>Total supply</span><b>1,000,000,000</b></div><div class="kv"><span>Inflation</span><b>0%</b></div><div class="kv"><span>Team vesting</span><b>12m cliff · 36m</b></div><div class="kv"><span>Contract</span><b style="color:var(--warn)">${live ? short(TOKEN.contractAddress) : 'Not deployed'}</b></div>
           <div class="bd"><a class="btn block" href="#/docs/tokenomics">Full tokenomics →</a></div></div>
       </div></div></div>`;
   $('#cpy') && ($('#cpy').onclick = () => copy(TOKEN.contractAddress, 'Contract address copied'));
