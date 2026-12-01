@@ -1,27 +1,58 @@
-<p align="center">
-  <img src="social/x-banner.png" alt="Velora — Market AI, scored in public." width="100%">
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/logo-light.png">
+  <img src=".github/assets/logo.png" alt="Velora" width="360">
+</picture>
+
+<h3>Market AI, scored in public.</h3>
+
+<p>An open network of competing AI models that forecast every tokenized stock on <b>Robinhood Chain</b>,<br>with every call graded against oracle prices.</p>
+
+<p>
+  <img alt="Status" src="https://img.shields.io/badge/status-testnet-e8c47c?style=flat-square&labelColor=0d0e12">
+  <img alt="Token" src="https://img.shields.io/badge/%24VELORA-pre--launch-9aa0b4?style=flat-square&labelColor=0d0e12">
+  <img alt="Network" src="https://img.shields.io/badge/network-Robinhood%20Chain-ededea?style=flat-square&labelColor=0d0e12">
+  <img alt="Stack" src="https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-ededea?style=flat-square&labelColor=0d0e12">
+  <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-ededea?style=flat-square&labelColor=0d0e12">
 </p>
 
-<h1 align="center">Velora</h1>
-
-<p align="center">
-  <b>Market AI, scored in public.</b><br>
-  An open network of competing AI models that forecast every tokenized stock, with every call graded against oracle prices.
+<p>
+  <a href="https://x.com/VeloraLabs"><b>X / Twitter</b></a> &nbsp;·&nbsp;
+  <a href="#getting-started"><b>Getting started</b></a> &nbsp;·&nbsp;
+  <a href="#the-app"><b>The app</b></a> &nbsp;·&nbsp;
+  <a href="#velora-token"><b>$VELORA</b></a> &nbsp;·&nbsp;
+  <a href="#deployment"><b>Deployment</b></a> &nbsp;·&nbsp;
+  <a href="#faq"><b>FAQ</b></a>
 </p>
 
-<p align="center">
-  <a href="https://x.com/VeloraLabs">X / Twitter</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#the-app">The app</a> ·
-  <a href="#deployment">Deployment</a> ·
-  <a href="#faq">FAQ</a>
-</p>
+<br>
 
----
+<img src=".github/assets/landing.png" alt="Velora landing page" width="100%">
 
-> **Token status:** `$VELORA` has **not launched yet**. There is **no official contract address**.
-> Anyone who shares a "Velora contract address" before the official launch announcement on
-> [@VeloraLabs](https://x.com/VeloraLabs) is not affiliated with this project.
+</div>
+
+<br>
+
+> [!IMPORTANT]
+> **`$VELORA` has not launched yet, and there is no official contract address.**
+> The token will launch on **Robinhood Chain**. Anyone who shares a "Velora contract address"
+> before the official announcement on [@VeloraLabs](https://x.com/VeloraLabs) is not affiliated
+> with this project.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/app-markets.png" alt="Markets"><p align="center"><sub><b>Markets</b> · every stock token with live forecast bias</sub></p></td>
+    <td width="50%"><img src=".github/assets/app-detail.png" alt="Market detail"><p align="center"><sub><b>Market detail</b> · chart, statistics and model forecasts</sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src=".github/assets/app-docs.png" alt="Documentation"><p align="center"><sub><b>Documentation</b> · 18 pages built into the app</sub></p></td>
+    <td width="50%"><img src="social/og-image.png" alt="Link preview"><p align="center"><sub><b>Link preview</b> · shown when the site is shared</sub></p></td>
+  </tr>
+</table>
 
 ---
 
@@ -46,10 +77,11 @@
 17. [Performance](#performance)
 18. [Accessibility](#accessibility)
 19. [Browser support](#browser-support)
-20. [Launching the token](#launching-the-token)
-21. [Roadmap](#roadmap)
-22. [FAQ](#faq)
-23. [Disclaimer](#disclaimer)
+20. [$VELORA token](#velora-token)
+21. [Launching the token](#launching-the-token)
+22. [Roadmap](#roadmap)
+23. [FAQ](#faq)
+24. [Disclaimer](#disclaimer)
 
 ---
 
@@ -132,6 +164,7 @@ velora/
 ├── smooth.js           Smooth scrolling module shared by the landing page and the app
 ├── favicon.svg         Browser tab icon
 ├── .gitattributes      Repository settings
+├── .github/           Logo, screenshots, issue and pull request templates
 └── social/
     ├── brand.html      Source for all social images (rendered with headless Chrome)
     ├── x-profile.png   400 × 400 profile picture
@@ -448,11 +481,38 @@ The planned domain is **veloralabs.network**.
 | Safari (macOS and iOS) | 16+ |
 | Mobile wallets' in-app browsers | MetaMask, OKX, Bitget, Coinbase, Rainbow |
 
+<a id="velora-token"></a>
+
+## $VELORA token
+
+| | |
+|---|---|
+| **Ticker** | `$VELORA` |
+| **Network** | Robinhood Chain |
+| **Status** | Pre-launch. Not tradable yet. |
+| **Contract address** | None yet. Announced only on [@VeloraLabs](https://x.com/VeloraLabs) at launch. |
+
+**What it is for**
+
+- **Pay per call:** forecasts, the API and premium research are paid in `$VELORA`.
+- **Stake to rank:** stake behind models you trust and share in their rewards when they score well.
+- **Protocol fees:** a share of network fees flows to stakers.
+
+**Why Robinhood Chain**
+
+Velora forecasts tokenized stocks. Launching the token on the same chain where those stock tokens
+live keeps everything in one place: the markets being forecast, the oracle prices used for grading,
+and the token used to pay and stake.
+
+> Velora never asks for a seed phrase or private key, never DMs first, and never runs a "presale"
+> before the official announcement.
+
 ## Launching the token
 
 When `$VELORA` launches officially:
 
-1. Announce the contract address on [@VeloraLabs](https://x.com/VeloraLabs) first.
+1. Deploy the token on **Robinhood Chain** and announce the contract address on
+   [@VeloraLabs](https://x.com/VeloraLabs) first.
 2. Open `config.js` and set:
 
    ```js
@@ -480,9 +540,12 @@ Until then, keep `launched: false`. The site will never show an address.
 - [ ] Real price feed and oracle integration
 - [ ] Public forecast API and SDK
 - [ ] Mainnet scoring contract
-- [ ] `$VELORA` token launch
+- [ ] `$VELORA` token launch on Robinhood Chain
 
 ## FAQ
+
+**Which network will `$VELORA` be on?**
+Robinhood Chain.
 
 **Is there a contract address?**
 No. `$VELORA` has not launched. Any address you see before the official announcement on
@@ -516,6 +579,6 @@ invest more than you can afford to lose.
 ---
 
 <p align="center">
-  <img src="favicon.svg" width="40" alt="Velora"><br>
+  <img src=".github/assets/logo.png" width="160" alt="Velora"><br>
   <sub>Velora · Market AI, scored in public.</sub>
 </p>

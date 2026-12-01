@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue
+    url: https://github.com/velora2026-CPU/velora/security/policy
+    about: Please report security issues privately, not as a public issue.
+  - name: Updates and announcements
+    url: https://x.com/VeloraLabs
+    about: Official news, including the $VELORA launch, is posted only on @VeloraLabs.
