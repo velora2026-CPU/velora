@@ -109,3 +109,12 @@ chrome --headless=new --hide-scrollbars --window-size=400,400   --screenshot=x-p
 chrome --headless=new --hide-scrollbars --window-size=1500,500  --screenshot=x-banner.png  "http://localhost:5173/social/brand.html?type=banner"
 chrome --headless=new --hide-scrollbars --window-size=1200,630  --screenshot=og-image.png  "http://localhost:5173/social/brand.html?type=og"
 ```
+
+## Gambar untuk status ke-2
+| File | Pasangan tweet |
+|---|---|
+| `post-live.png` | Pilihan 1 (site is live) |
+| `post-ask.png` | Pilihan 2 (ask velora anything) |
+| `post-noca.png` | Pilihan 3 (no CA yet) |
+
+Ukuran 2400 × 1350 (16:9), dirender dari `brand.html?type=post-live|post-ask|post-noca`.

@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -73,6 +73,55 @@ if (type === 'logo' || type === 'logo-light') {
   const ink = type === 'logo' ? '#ededea' : '#0d0e12';
   art.innerHTML = `${mark(200, 30, 19, -24, 6)}
     <div class="serif" style="position:absolute;left:250px;top:36px;font-size:212px;line-height:1;color:${ink}">Velora</div>`;
+}
+/* ---------- images for X posts (1600 × 900) ---------- */
+function frame(w, h, url, inner) {
+  return `<div style="width:${w}px;height:${h}px;border-radius:16px;overflow:hidden;background:#0b0c10;border:1px solid rgba(255,255,255,.12);box-shadow:0 60px 120px -40px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.6)">
+    <div style="height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#111217;border-bottom:1px solid rgba(255,255,255,.07)">
+      <i style="width:11px;height:11px;border-radius:50%;background:#3a3c44"></i><i style="width:11px;height:11px;border-radius:50%;background:#3a3c44"></i><i style="width:11px;height:11px;border-radius:50%;background:#3a3c44"></i>
+      <div class="mono" style="margin-left:18px;flex:1;max-width:420px;height:24px;border-radius:7px;background:#1a1b21;color:#8d9099;font-size:12.5px;display:flex;align-items:center;padding:0 12px">${url}</div>
+    </div>
+    <div style="position:relative;height:${h - 40}px;overflow:hidden">${inner}</div></div>`;
+}
+const bgPost = (terr = true) => `<div class="spot"></div><div class="grid"></div>${terr ? '<canvas id="cv" style="height:330px;-webkit-mask-image:linear-gradient(transparent,#000 45%)"></canvas>' : ''}<div class="grain"></div>`;
+const T_OPT = { cols: 84, rows: 24, span: 46, f: .56, camH: 9, hor: .06, zc: 10, amp: 4.2, shift: 0 };
+
+if (type === 'post-live') {
+  art.innerHTML = `${bgPost()}
+    <div style="position:absolute;left:96px;top:236px;width:560px;z-index:2">
+      <div class="mono" style="font-size:15px;letter-spacing:.2em;color:#8d9099;display:flex;align-items:center;gap:10px"><i style="width:8px;height:8px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 12px #3ecf8e"></i>TESTNET IS LIVE</div>
+      <div class="serif" style="font-size:96px;line-height:.98;margin-top:22px">The site<br>is <span class="gold">up.</span></div>
+      <div class="mono" style="margin-top:30px;font-size:24px;color:#ededea">veloralabs.network</div>
+      <div style="margin-top:18px;font-size:19px;line-height:1.55;color:#a9acb4">Sign in with OKX, MetaMask, Bitget, Rabby, Coinbase or Rainbow. No email, no gas.</div>
+    </div>
+    <div style="position:absolute;left:720px;top:150px;perspective:1800px;z-index:1">
+      <div style="transform:rotateY(-13deg) rotateX(4deg);transform-origin:left center">
+        ${frame(1060, 680, 'veloralabs.network/app#/markets', '<img src="shot-markets.png" style="width:1060px;display:block">')}
+      </div>
+    </div>`;
+  terrain(document.getElementById('cv'), T_OPT);
+}
+if (type === 'post-ask') {
+  const s = 1180 / 1700;
+  art.innerHTML = `${bgPost()}
+    <div style="position:absolute;left:0;right:0;top:72px;text-align:center;z-index:2">
+      <div class="serif" style="font-size:72px;line-height:1">Ask it <span class="gold">anything</span> about a stock token.</div>
+      <div style="margin-top:16px;font-size:20px;color:#a9acb4">One answer from every model on the network, not just one.</div>
+    </div>
+    <div style="position:absolute;left:210px;top:262px;z-index:1">
+      ${frame(1180, 40 + Math.round(760 * s), 'veloralabs.network/app#/ask', `<img src="shot-ask.png" style="position:absolute;width:${Math.round(2880 * s)}px;left:${-Math.round(490 * s)}px;top:${-Math.round(985 * s)}px">`)}
+    </div>`;
+  terrain(document.getElementById('cv'), T_OPT);
+}
+if (type === 'post-noca') {
+  art.innerHTML = `${bgPost()}
+    ${mark(120, 740, 120, -24, 6)}
+    <div style="position:absolute;left:0;right:0;top:300px;text-align:center;z-index:2">
+      <div class="serif" style="font-size:104px;line-height:1">$VELORA is not live.</div>
+      <div class="serif gold" style="font-size:76px;line-height:1;margin-top:18px">There is no contract address yet.</div>
+      <div class="mono" style="margin-top:44px;font-size:19px;letter-spacing:.06em;color:#8d9099">When it launches on Robinhood Chain, the address goes up on @VeloraLabs first.</div>
+    </div>`;
+  terrain(document.getElementById('cv'), T_OPT);
 }
 if (type === 'banner') {
   art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)"></canvas><div class="grain"></div>
