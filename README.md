@@ -19,6 +19,7 @@
 </p>
 
 <p>
+  <a href="https://www.veloralabs.network"><b>Website</b></a> &nbsp;·&nbsp;
   <a href="https://x.com/VeloraLabs"><b>X / Twitter</b></a> &nbsp;·&nbsp;
   <a href="#getting-started"><b>Getting started</b></a> &nbsp;·&nbsp;
   <a href="#the-app"><b>The app</b></a> &nbsp;·&nbsp;
@@ -449,7 +450,7 @@ Connect the repo, framework preset **None**, build command empty, output directo
 
 ## Custom domain
 
-The planned domain is **veloralabs.network**.
+The site runs on **[veloralabs.network](https://www.veloralabs.network)**.
 
 1. Buy the domain (Vercel → **Domains**, or any registrar).
 2. Add it to the project: **Settings → Domains → Add**.
@@ -538,7 +539,7 @@ Until then, keep `launched: false`. The site will never show an address.
 - [x] App with markets, arena, leaderboard and docs
 - [x] Wallet sign-in (6 wallets)
 - [x] Social and brand assets
-- [ ] Custom domain (`veloralabs.network`)
+- [x] Custom domain ([veloralabs.network](https://www.veloralabs.network))
 - [ ] Real price feed and oracle integration
 - [ ] Public forecast API and SDK
 - [ ] Mainnet scoring contract

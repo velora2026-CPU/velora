@@ -84,7 +84,7 @@ why robinhood chain? the stock tokens live there, the prices we grade against li
 ```
 testnet is up if you want to poke around
 
-velora1-eight.vercel.app
+veloralabs.network
 ```
 
 **Versi pendek (satu tweet saja):**
