@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -122,6 +122,22 @@ if (type === 'post-noca') {
       <div class="mono" style="margin-top:44px;font-size:19px;letter-spacing:.06em;color:#8d9099">When it launches on Robinhood Chain, the address goes up on @VeloraLabs first.</div>
     </div>`;
   terrain(document.getElementById('cv'), T_OPT);
+}
+if (type === 'post-launch') {
+  const cell = (big, small) => `<div style="padding:0 44px;text-align:center"><div class="mono" style="font-size:64px;font-weight:500;letter-spacing:.02em;color:#ededea">${big}</div><div class="mono" style="margin-top:10px;font-size:15px;letter-spacing:.24em;color:#8d9099">${small}</div></div>`;
+  const sep = '<div style="width:1px;height:96px;background:rgba(255,255,255,.12)"></div>';
+  art.innerHTML = `${bgPost()}
+    ${mark(96, 752, 44, -24, 6)}
+    <div style="position:absolute;left:0;right:0;top:178px;text-align:center;z-index:2">
+      <div class="mono" style="font-size:16px;letter-spacing:.24em;color:#8d9099;display:inline-flex;align-items:center;gap:12px"><i style="width:8px;height:8px;border-radius:50%;background:#e8c47c;box-shadow:0 0 14px #e8c47c"></i>LAUNCH</div>
+      <div class="serif" style="font-size:118px;line-height:1;margin-top:20px">$VELORA</div>
+      <div class="serif" style="font-size:60px;line-height:1.05;margin-top:12px">goes live on <span class="gold">Robinhood Chain</span></div>
+      <div style="display:inline-flex;align-items:center;margin-top:44px;padding:24px 8px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(14,15,19,.72);backdrop-filter:blur(8px)">
+        ${cell('DEC 2', '2026')}${sep}${cell('13:00', 'UTC')}${sep}${cell('20:00', 'WIB')}
+      </div>
+      <div class="mono" style="margin-top:28px;font-size:17px;letter-spacing:.05em;color:#a9acb4">Contract address posted on @VeloraLabs at launch. Not before.</div>
+    </div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '210px'; cv.style.opacity = '.75'; terrain(cv, T_OPT);
 }
 if (type === 'banner') {
   art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)"></canvas><div class="grain"></div>

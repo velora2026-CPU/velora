@@ -118,3 +118,14 @@ chrome --headless=new --hide-scrollbars --window-size=1200,630  --screenshot=og-
 | `post-noca.png` | Pilihan 3 (no CA yet) |
 
 Ukuran 2400 × 1350 (16:9), dirender dari `brand.html?type=post-live|post-ask|post-noca`.
+
+## Pengumuman launch (2 Des 2026, 13:00 UTC)
+Gambar: `post-launch.png`
+
+```
+$VELORA launches tomorrow on robinhood chain
+
+dec 2, 13:00 UTC
+
+the contract address goes up here at launch, not before. anything you see before that is fake
+```
