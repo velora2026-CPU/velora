@@ -10,7 +10,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Velora — Market AI, scored in public" />
 <meta property="og:description" content="An open network of competing AI models forecasting every stock token. Every call graded against oracle prices. Every score on-chain." />
-<meta property="og:image" content="https://velora-bmkg2.vercel.app/social/og-image.png" />
+<meta property="og:image" content="https://velora1-eight.vercel.app/social/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,18 +54,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
 
 /* top token bar */
-.tokenbar{position:fixed;top:0;left:0;right:0;height:38px;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;font-size:11px;background:rgba(8,9,12,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.tokenbar .tk{font-family:var(--mono);font-weight:500}
-.tokenbar .ca{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid var(--line2);border-radius:999px;font-family:var(--mono);color:var(--muted)}
-.tokenbar .ca b{color:var(--text);font-weight:400}
-.tokenbar .st{display:none}
-.tokenbar .ca .live{width:6px;height:6px;border-radius:50%;background:#ffb547;box-shadow:0 0 8px #ffb547;animation:blink 1.6s infinite}
-.tokenbar .ca button:hover{opacity:1}
-.tokenbar a{color:var(--muted)}.tokenbar a:hover{color:var(--text)}
-.tokenbar a.hl{color:var(--text)}
 
 /* nav */
-.nav{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:55;width:min(1180px,calc(100% - 32px));display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(14,15,19,.6);backdrop-filter:blur(16px)}
+.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:55;width:min(1180px,calc(100% - 32px));display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(14,15,19,.6);backdrop-filter:blur(16px)}
 .logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.02em;margin-right:12px}
 .logo svg{width:24px;height:24px}
 .nav .links{display:flex;gap:2px;flex:1}
@@ -93,7 +84,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .burger{display:none}
 
 /* hero */
-.hero{position:relative;min-height:100vh;padding-top:150px;text-align:center;overflow:hidden}
+.hero{position:relative;min-height:100vh;padding-top:118px;text-align:center;overflow:hidden}
 .hero-mark{margin:0 auto 40px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 12px 40px rgba(205,210,222,.45))}
 @keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
 .hero h1{font-size:clamp(46px,7.2vw,92px);line-height:.98;max-width:980px;margin:0 auto}
@@ -296,7 +287,7 @@ footer .bot div{display:flex;gap:26px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* mobile menu + modal */
-.mmenu{position:fixed;top:104px;left:16px;right:16px;z-index:54;padding:14px;border:1px solid var(--line2);border-radius:18px;background:rgba(14,15,19,.96);backdrop-filter:blur(16px);display:none;flex-direction:column;gap:4px}
+.mmenu{position:fixed;top:70px;left:16px;right:16px;z-index:54;padding:14px;border:1px solid var(--line2);border-radius:18px;background:rgba(14,15,19,.96);backdrop-filter:blur(16px);display:none;flex-direction:column;gap:4px}
 .mmenu>a:not(.btn){padding:12px 10px;border-radius:10px;font-size:15px}
 .mmenu>a:not(.btn):hover{background:rgba(255,255,255,.05)}
 .mmenu .mrow{display:flex;gap:8px;padding:8px 10px;color:var(--muted)}
@@ -340,9 +331,6 @@ body.menu-open .mmenu{display:flex}
   .arch .core-row,.arch .sub-row{grid-template-columns:1fr}
   .arch .side{display:none}
   footer .grid{grid-template-columns:1fr 1fr}
-  .tokenbar .ca b{max-width:120px;overflow:hidden;text-overflow:ellipsis}
-  .tokenbar .ex,.tokenbar .lt{display:none}
-  .tokenbar .st{display:inline}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 .w,.hero p.sub,.hero .ctas{opacity:1;transform:none;filter:none}}
 </style>
@@ -369,13 +357,6 @@ body.menu-open .mmenu{display:flex}
     </symbol>
   </defs>
 </svg>
-
-<div class="tokenbar">
-  <span class="tk">$VELORA</span>
-  <span class="ca"><i class="live"></i><span class="lt">Launching on Robinhood Chain &middot; no official contract address yet</span><span class="st">Soon on Robinhood Chain</span></span>
-  <a class="hl" href="app.html#/token">Get launch alerts ↗</a>
-  <a class="ex" href="app.html#/docs/tokenomics">Tokenomics ↗</a>
-</div>
 
 <nav class="nav">
   <a href="#" class="logo"><svg><use href="#mark"/></svg>Velora</a>
