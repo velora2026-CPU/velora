@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Velora — Market AI, scored in public</title>
+<meta name="description" content="Velora routes an open network of competing AI models into on-chain stock tokens. Every forecast is scored, ranked and auditable." />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#08090c" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Velora — Market AI, scored in public" />
+<meta property="og:description" content="An open network of competing AI models forecasting every stock token. Every call graded against oracle prices. Every score on-chain." />
+<meta property="og:image" content="https://velora-bmkg2.vercel.app/social/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#08090c;
+  --bg2:#0c0d11;
+  --card:#101116;
+  --card2:#14161c;
+  --line:rgba(220,224,234,.12);
+  --line2:rgba(220,224,234,.22);
+  --text:#ededea;
+  --muted:#8d9099;
+  --dim:#555863;
+  --c1:#e8c47c;   /* aqua */
+  --c2:#b9bfd0;   /* violet */
+  --c3:#f3e6c8;   /* pink */
+  --grad:linear-gradient(180deg,#f3e6c8,#d6b067);
+  --serif:"Newsreader",Georgia,serif;
+  --sans:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.03em}
+.mono{font-family:var(--mono)}
+.grad-text{color:var(--c1);font-style:italic}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+
+/* ambient background */
+.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ambient .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)}
+.ambient .spot{position:absolute;left:50%;top:-30vh;width:120vw;height:90vh;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,250,235,.09),transparent 62%)}
+.ambient .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.55))}
+.ambient .grain{position:absolute;inset:-50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");opacity:.035;animation:grain 1.2s steps(4) infinite}
+@keyframes drift{to{transform:translate(120px,80px) scale(1.15)}}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+/* top token bar */
+.tokenbar{position:fixed;top:0;left:0;right:0;height:38px;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;font-size:11px;background:rgba(8,9,12,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tokenbar .tk{font-family:var(--mono);font-weight:500}
+.tokenbar .ca{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid var(--line2);border-radius:999px;font-family:var(--mono);color:var(--muted)}
+.tokenbar .ca b{color:var(--text);font-weight:400}
+.tokenbar .st{display:none}
+.tokenbar .ca .live{width:6px;height:6px;border-radius:50%;background:#ffb547;box-shadow:0 0 8px #ffb547;animation:blink 1.6s infinite}
+.tokenbar .ca button:hover{opacity:1}
+.tokenbar a{color:var(--muted)}.tokenbar a:hover{color:var(--text)}
+.tokenbar a.hl{color:var(--text)}
+
+/* nav */
+.nav{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:55;width:min(1180px,calc(100% - 32px));display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(14,15,19,.6);backdrop-filter:blur(16px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.02em;margin-right:12px}
+.logo svg{width:24px;height:24px}
+.nav .links{display:flex;gap:2px;flex:1}
+.nav .links>div{position:relative}
+.nav .links a,.nav .links button{display:flex;align-items:center;gap:4px;padding:8px 11px;font-size:13px;color:#c6c8cd;border-radius:10px;transition:.2s}
+.nav .links a:hover,.nav .links button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav .links svg{width:10px;opacity:.6}
+.dd{position:absolute;top:calc(100% + 10px);left:0;min-width:230px;padding:8px;border:1px solid var(--line2);border-radius:14px;background:rgba(17,18,23,.96);backdrop-filter:blur(16px);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.25s}
+.nav .links>div:hover .dd{opacity:1;visibility:visible;transform:none}
+.dd a{display:block!important;padding:10px 12px!important}
+.dd a small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.nav .right{display:flex;align-items:center;gap:6px}
+.icon-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;color:#c6c8cd}
+.icon-btn:hover{background:rgba(255,255,255,.06);color:#fff}
+.icon-btn svg{width:15px;height:15px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500;transition:.25s;white-space:nowrap}
+.btn-ghost{border:1px solid var(--line2)}
+.btn-ghost:hover{border-color:var(--c1);background:rgba(232,196,124,.06)}
+.btn-solid{background:var(--text);color:#0a0b0e}
+.btn-solid:hover{box-shadow:0 0 0 4px rgba(205,210,222,.25),0 10px 40px -10px var(--c2)}
+.btn-grad{background:var(--c1);color:#0a0b0e}
+.btn-grad:hover{background:#f0d59a;box-shadow:0 10px 40px -12px rgba(232,196,124,.6)}
+@keyframes shift{to{background-position:200% 0}}
+.btn-lg{padding:13px 22px;font-size:14px}
+.burger{display:none}
+
+/* hero */
+.hero{position:relative;min-height:100vh;padding-top:150px;text-align:center;overflow:hidden}
+.hero-mark{margin:0 auto 40px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 12px 40px rgba(205,210,222,.45))}
+@keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
+.hero h1{font-size:clamp(46px,7.2vw,92px);line-height:.98;max-width:980px;margin:0 auto}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px);filter:blur(10px);animation:wordIn .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wordIn{to{opacity:1;transform:none;filter:none}}
+.hero p.sub{max-width:600px;margin:26px auto 0;color:var(--muted);font-size:16px;line-height:1.6;opacity:0;animation:fadeUp 1s .9s forwards}
+.hero .ctas{display:flex;gap:12px;justify-content:center;margin-top:30px;opacity:0;animation:fadeUp 1s 1.1s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero .ctas{position:relative;z-index:3}
+.hero-canvas-wrap{position:relative;height:130vh;margin-top:10px}
+#bars{position:sticky;top:0;width:100%;height:100vh;display:block;-webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%)}
+.hero-canvas-wrap::before{content:"";position:absolute;inset:0 0 auto;height:200px;background:linear-gradient(var(--bg),transparent);z-index:1;pointer-events:none}
+.hero-canvas-wrap::after{content:"";position:absolute;inset:auto 0 0;height:300px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+
+/* section basics */
+section{position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--grad)}
+.h2{font-size:clamp(36px,5vw,64px);line-height:1.02}
+.reveal{opacity:0;transform:translate3d(0,48px,0);filter:blur(8px);transition:opacity 1.3s cubic-bezier(.16,1,.3,1),transform 1.3s cubic-bezier(.16,1,.3,1),filter 1.1s cubic-bezier(.16,1,.3,1);will-change:transform,opacity}
+.reveal.in{opacity:1;transform:none;filter:none}
+
+/* what's */
+.whats{padding:140px 0 120px}
+.whats .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:60px;align-items:start}
+.whats .scrub span{color:var(--dim);transition:color .7s cubic-bezier(.16,1,.3,1)}
+.whats .scrub span.on{color:var(--text)}
+.whats .scrub.small span.on{color:#c8cad0}
+.whats p.scrub{font-size:17px;line-height:1.65;margin-top:18px}
+
+/* claims edge (sticky) */
+.claims{height:260vh}
+.claims .stick{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+.claims .center{position:relative;z-index:3;text-align:center;transition:none}
+.claims .center h2{font-size:clamp(40px,5.4vw,72px);line-height:1.02}
+.claims .center p{color:var(--muted);font-size:18px;margin-top:22px}
+.claims svg.scribble{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.claims svg.scribble path{fill:none;stroke:url(#sg);stroke-width:1.4;stroke-linecap:round;opacity:.65}
+.mcard{position:absolute;z-index:2;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(17,18,23,.9);backdrop-filter:blur(8px);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;will-change:transform;box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
+.mcard .bc{display:flex;gap:2px;align-items:flex-end;margin-top:10px}
+.mcard .bc i{display:block;width:3px;background:linear-gradient(var(--c1),var(--c2));border-radius:1px;animation:bc 1.6s ease-in-out infinite alternate}
+@keyframes bc{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+.mcard .bc i{transform-origin:bottom}
+
+/* ask */
+.ask{padding:120px 0 80px;text-align:center}
+.ask .h2{max-width:820px;margin:0 auto}
+.ask p.lead{max-width:620px;margin:22px auto 0;color:var(--muted);line-height:1.6}
+.askbox{position:relative;max-width:620px;margin:56px auto 0;border-radius:999px;padding:1.5px;background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(232,196,124,.9),rgba(255,255,255,.15));background-size:200% 100%;animation:shift 6s linear infinite;box-shadow:0 0 80px -10px rgba(205,210,222,.6),0 0 160px -40px rgba(232,196,124,.5)}
+.askbox .inner{display:flex;align-items:center;gap:12px;background:#f2f1ec;border-radius:999px;padding:8px 8px 8px 24px;color:#0c0d10;text-align:left}
+.askbox .typed{flex:1;font-size:16px;color:#62656e;min-height:24px}
+.askbox .typed::after{content:"";display:inline-block;width:2px;height:18px;background:var(--c2);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.askbox .go{width:44px;height:44px;border-radius:50%;background:#0c0d10;color:#fff;display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+.chip{font-size:12px;padding:7px 13px;border:1px solid var(--line2);border-radius:999px;color:var(--muted);transition:.2s}
+.chip:hover{color:var(--text);border-color:var(--c1)}
+
+/* scored timeline */
+.scored{height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scored .dot{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(205,210,222,.25),0 0 40px 6px var(--c2);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(205,210,222,.05),0 0 60px 12px var(--c1)}}
+.scored .cap{margin-top:16px;font-size:15px;font-weight:500;text-align:center;max-width:230px;line-height:1.35;text-shadow:0 0 24px rgba(205,210,222,.8)}
+.scored .vline{width:1px;flex:1;max-height:340px;margin-top:20px;background:repeating-linear-gradient(var(--line2) 0 4px,transparent 4px 8px);position:relative;overflow:hidden}
+.scored .vline::after{content:"";position:absolute;left:0;width:1px;height:60px;background:linear-gradient(transparent,var(--c1),transparent);animation:travel 2.2s linear infinite}
+@keyframes travel{from{top:-60px}to{top:100%}}
+
+/* build + marquee */
+.build{padding:20px 0 120px}
+.build .head{text-align:center}
+.build .head .h2{max-width:900px;margin:0 auto}
+.build .head p{max-width:620px;margin:22px auto 0;color:var(--muted);line-height:1.6}
+.marq{overflow:hidden;margin-top:60px;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marq+.marq{margin-top:16px}
+.track{display:flex;gap:16px;width:max-content;animation:marq 48s linear infinite}
+.marq.rev .track{animation-direction:reverse}
+.marq:hover .track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+.fcard{width:290px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card));transition:.3s}
+.fcard:hover{border-color:var(--line2);transform:translateY(-4px)}
+.fcard .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(205,210,222,.12);color:var(--c1);margin-bottom:18px}
+.fcard .ic svg{width:17px;height:17px}
+.fcard h4{font-size:16px;font-weight:500}
+.fcard p{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}
+
+/* follow */
+.follow{padding:120px 0}
+.follow .grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.follow p.lead{color:var(--muted);line-height:1.65;margin-top:26px;max-width:470px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;perspective:1200px}
+.bcard{position:relative;padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card));min-height:120px;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.bcard:hover{border-color:var(--line2)}
+.bcard .tag{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.bcard h5{font-size:18px;font-weight:500;letter-spacing:-.01em}
+.bcard p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.bcard.hl{background:#f2f1ec;color:#0c0d10;transform:translateZ(40px) rotate(-2deg) scale(1.04);box-shadow:0 30px 80px -20px rgba(205,210,222,.7);border:0}
+.bcard.hl p,.bcard.hl .tag{color:#5c5f68}
+.bcard.hl .row{display:flex;justify-content:space-between;margin-top:14px;font-size:12px}
+.bcard.hl .row b{font-weight:500}
+.toggle{width:30px;height:17px;border-radius:9px;background:var(--grad);position:relative;display:inline-block}
+.toggle::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.spark{height:34px;margin-top:10px}
+
+/* layer / globe */
+.layer{padding:60px 0 120px}
+.globe-wrap{position:relative;height:640px;display:grid;place-items:center}
+#globe{position:absolute;inset:0;width:100%;height:100%}
+.globe-wrap h2{position:relative;z-index:2;text-align:center;max-width:720px;text-shadow:0 0 40px var(--bg)}
+.arch{max-width:820px;margin:-80px auto 0;position:relative;z-index:2}
+.arch .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:520px;margin:0 auto}
+.arch .aud{padding:18px 10px;text-align:center;border:1px solid var(--line2);border-radius:12px;background:var(--card);font-size:13px}
+.arch .aud svg{width:18px;height:18px;margin:0 auto 10px;display:block;color:var(--c1)}
+.arch .wire{height:38px;border-left:1px dashed var(--line2);width:0;margin:0 auto;position:relative}
+.arch .wire::after{content:"";position:absolute;left:-3px;top:0;width:5px;height:5px;border-radius:50%;background:var(--c1);box-shadow:0 0 10px var(--c1);animation:down 1.8s linear infinite}
+@keyframes down{to{top:100%}}
+.arch .core-row,.arch .sub-row{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;align-items:center}
+.subnet,.core{min-width:0}
+.arch .side{font-size:12.5px;color:var(--muted);line-height:1.5}
+.arch .side div+div{margin-top:28px}
+.core{padding:18px;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(180deg,#16181f,var(--card));box-shadow:0 0 80px -30px var(--c2)}
+.core .lg{display:flex;justify-content:center;margin-bottom:14px}
+.core .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.core .pill{padding:12px;text-align:center;border-radius:8px;background:#ededea;color:#0c0d10;font-size:12.5px;font-weight:500}
+.core .wide{margin-top:8px;padding:13px;text-align:center;border-radius:8px;background:rgba(237,237,232,.88);color:#0c0d10;font-size:12.5px;font-weight:500}
+.core .wide.alt{background:rgba(237,237,232,.7)}
+.subnet{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.subnet .icons{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;justify-items:center;color:var(--muted)}
+.subnet .icons svg{width:16px;height:16px}
+.subnet .icons span{animation:twinkle 3s infinite}
+@keyframes twinkle{50%{color:var(--c1)}}
+.subnet .ttl{font-size:12px;text-align:center;margin-top:14px;color:var(--muted);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tags{overflow:hidden;margin-top:14px;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.tags .track{animation-duration:30s;gap:22px}
+.tags span{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+
+/* stats */
+.stats{padding:120px 0}
+.stats .row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:44px}
+.stat{padding:24px 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--card2),var(--card));min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+.stat .num{font-family:var(--serif);font-size:72px;line-height:1;letter-spacing:-.04em}
+.stat p{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+/* ticker */
+.ticker{padding:40px 0 60px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ticker .lbl{text-align:center;font-size:13px;color:var(--muted);margin-bottom:26px}
+.ticker .track{animation-duration:34s;gap:56px;align-items:center}
+.ticker a.t{text-decoration:none}
+.ticker .t{font-family:var(--serif);font-size:72px;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(220,224,234,.35);display:flex;align-items:center;gap:14px;transition:.3s}
+.ticker .t:hover{color:var(--text);-webkit-text-stroke-color:transparent}
+.ticker .t small{font-family:var(--mono);font-size:13px;-webkit-text-stroke:0;color:var(--c1)}
+.ticker .t small.dn{color:var(--c3)}
+
+/* questions stack */
+.qs{padding:140px 0 80px}
+.qs h2{text-align:center;margin-bottom:60px}
+.qcard{position:sticky;max-width:560px;margin:0 auto 40px;padding:24px;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,#16181f,#0f1015);min-height:330px;display:flex;flex-direction:column;box-shadow:0 -20px 60px -20px rgba(0,0,0,.9)}
+.qcard:nth-child(2){top:130px}.qcard:nth-child(3){top:150px}.qcard:nth-child(4){top:170px}
+.qcard .tg{font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+.qcard blockquote{font-size:19px;line-height:1.4;margin-top:auto}
+.qcard .foot{display:flex;align-items:center;gap:14px;margin-top:28px}
+.qcard .foot .sq{width:44px;height:44px;border-radius:10px;background:rgba(205,210,222,.15);display:grid;place-items:center;color:var(--c1)}
+.qcard .foot b{font-weight:500;font-size:13.5px;display:block}
+.qcard .foot small{color:var(--muted);font-size:12px}
+
+/* blog */
+.blog{padding:100px 0}
+.blog .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}
+.blog .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.post{padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);transition:.35s;display:flex;flex-direction:column}
+.post:hover{border-color:var(--line2);transform:translateY(-6px)}
+.post .cover{height:180px;border-radius:10px;display:grid;place-items:center;text-align:center;padding:20px;font-family:var(--serif);font-size:26px;line-height:1.1;letter-spacing:-.02em;position:relative;overflow:hidden}
+.post .cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.25),transparent 60%);opacity:.6}
+.post:nth-child(1) .cover{background:linear-gradient(135deg,#1a1b20,#2c2a24)}
+.post:nth-child(2) .cover{background:linear-gradient(135deg,#17191e,#22262d)}
+.post:nth-child(3) .cover{background:linear-gradient(135deg,#1d1c1a,#2e2b25)}
+.post p{padding:16px 8px 0;color:#c6c8cd;font-size:14px;line-height:1.55;flex:1}
+.post small{padding:20px 8px 6px;color:var(--muted);font-size:12px}
+
+/* cta + footer */
+.cta{padding:100px 0 0;text-align:center;overflow:hidden}
+.cta .h2{max-width:760px;margin:0 auto}
+.cta .ctas{display:flex;gap:12px;justify-content:center;margin-top:30px}
+.giant{font-family:var(--serif);font-size:clamp(90px,20vw,280px);letter-spacing:-.05em;line-height:.9;margin-top:60px;background:linear-gradient(180deg,rgba(220,224,234,.22),transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+footer{margin:-40px 24px 24px;padding:40px;border:1px solid var(--line);border-radius:20px;background:rgba(17,18,23,.75);backdrop-filter:blur(14px);position:relative}
+footer .grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+footer h6{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:400;margin-bottom:14px}
+footer ul{list-style:none}
+footer li{margin-bottom:9px;font-size:13.5px;color:#c6c8cd}
+footer li a:hover{color:var(--c1)}
+footer .new{font-size:10px;background:var(--grad);color:#0a0b0e;padding:2px 7px;border-radius:99px;margin-left:6px;font-weight:600}
+footer .soc{display:flex;gap:8px;margin-top:22px}
+footer .soc a{width:34px;height:34px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center}
+footer .soc a:hover{border-color:var(--c1);color:var(--c1)}
+footer .soc svg{width:14px;height:14px}
+footer .bot{display:flex;justify-content:space-between;margin-top:60px;font-size:12px;color:var(--muted)}
+footer .bot div{display:flex;gap:26px}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);padding:10px 16px;border-radius:10px;background:#ededea;color:#0c0d10;font-size:13px;opacity:0;transition:.3s;z-index:99;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* mobile menu + modal */
+.mmenu{position:fixed;top:104px;left:16px;right:16px;z-index:54;padding:14px;border:1px solid var(--line2);border-radius:18px;background:rgba(14,15,19,.96);backdrop-filter:blur(16px);display:none;flex-direction:column;gap:4px}
+.mmenu>a:not(.btn){padding:12px 10px;border-radius:10px;font-size:15px}
+.mmenu>a:not(.btn):hover{background:rgba(255,255,255,.05)}
+.mmenu .mrow{display:flex;gap:8px;padding:8px 10px;color:var(--muted)}
+.mmenu .mrow a{flex:1;text-align:center;padding:10px;border:1px solid var(--line2);border-radius:10px}
+.mmenu .btn{justify-content:center;margin-top:8px}
+body.menu-open .mmenu{display:flex}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(4,4,6,.7);backdrop-filter:blur(6px);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.25s}
+.modal.open{opacity:1;visibility:visible}
+.mbox{position:relative;width:min(420px,calc(100% - 32px));padding:28px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,#16181f,#0f1015);display:flex;flex-direction:column;gap:14px;transform:translateY(12px);transition:.25s}
+.modal.open .mbox{transform:none}
+.mbox h3{font-size:30px}
+.mbox p{color:var(--muted);font-size:14px;line-height:1.55}
+.mbox input{padding:13px 14px;border-radius:12px;border:1px solid var(--line2);background:#0a0b0e;color:var(--text);font:inherit;outline:none}
+.mbox input:focus{border-color:var(--c1)}
+.mbox .x{position:absolute;top:12px;right:14px;font-size:24px;color:var(--muted)}
+
+/* 3D rotating chrome monogram */
+.mark3d{--s:84px;width:var(--s);height:var(--s);perspective:700px;position:relative}
+.mark3d .rot{position:absolute;inset:0;transform-style:preserve-3d;animation:spinY 7s linear infinite}
+.mark3d .rot svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:visible}
+.mark3d::after{content:"";position:absolute;left:10%;right:10%;bottom:-18%;height:14%;border-radius:50%;background:radial-gradient(rgba(205,210,222,.45),transparent 70%);filter:blur(6px);animation:shadowPulse 3.5s linear infinite}
+@keyframes spinY{to{transform:rotateY(360deg)}}
+@keyframes shadowPulse{0%,50%,100%{transform:scaleX(1);opacity:.9}25%,75%{transform:scaleX(.35);opacity:.5}}
+.logo:hover svg,.brand:hover svg{animation:spinFlat 1s ease}
+@keyframes spinFlat{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+/* smooth extras */
+.nav{transition:background .5s ease,border-color .5s ease,box-shadow .5s ease,top .5s cubic-bezier(.16,1,.3,1)}
+.nav.scrolled{background:rgba(14,15,19,.82);border-color:var(--line2);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+.hero-copy{will-change:transform,opacity}
+.track{will-change:transform}
+.qcard{transform-origin:50% 0;will-change:transform,filter}
+.mcard{transition:opacity .4s ease}
+/* responsive */
+@media (max-width:980px){
+  .nav .links,.nav .right .hide-m{display:none}
+  .burger{display:grid}
+  .nav{justify-content:space-between}
+  .whats .grid,.follow .grid{grid-template-columns:1fr}
+  .stats .row{grid-template-columns:repeat(2,1fr)}
+  .blog .cards{grid-template-columns:1fr}
+  .arch .core-row,.arch .sub-row{grid-template-columns:1fr}
+  .arch .side{display:none}
+  footer .grid{grid-template-columns:1fr 1fr}
+  .tokenbar .ca b{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+  .tokenbar .ex,.tokenbar .lt{display:none}
+  .tokenbar .st{display:inline}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 .w,.hero p.sub,.hero .ctas{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body>
+
+<div class="ambient"><div class="spot"></div><div class="grid"></div><div class="vig"></div><div class="grain"></div></div>
+
+<!-- SVG defs: logo -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c47c"/><stop offset=".55" stop-color="#b9bfd0"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#dfe3f2"/><stop offset=".46" stop-color="#7a819e"/>
+      <stop offset=".54" stop-color="#f7f8ff"/><stop offset=".78" stop-color="#9ba2bd"/><stop offset="1" stop-color="#eef0fa"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-.5 -.5;.5 .5;-.5 -.5" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="chromeEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0ba"/><stop offset=".5" stop-color="#4a5068"/><stop offset="1" stop-color="#22263a"/></linearGradient>
+    <symbol id="vglyph" viewBox="0 0 48 48"><path d="M3 7h12.4L24 31.2 32.6 7H45L30.2 42.5H17.8Z"/></symbol>
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path d="M3 7h12.4L24 31.2 32.6 7H45L30.2 42.5H17.8Z" fill="url(#chrome)"/>
+      <path d="M15.4 7 24 31.2" stroke="#fff" stroke-opacity=".55" stroke-width=".8" fill="none"/>
+      <path d="M3 7h12.4" stroke="#fff" stroke-opacity=".9" stroke-width=".8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="tokenbar">
+  <span class="tk">$VELORA</span>
+  <span class="ca"><i class="live"></i><span class="lt">Token not launched yet &middot; no official contract address</span><span class="st">Launching soon</span></span>
+  <a class="hl" href="app.html#/token">Get launch alerts ↗</a>
+  <a class="ex" href="app.html#/docs/tokenomics">Tokenomics ↗</a>
+</div>
+
+<nav class="nav">
+  <a href="#" class="logo"><svg><use href="#mark"/></svg>Velora</a>
+  <div class="links">
+    <div><a href="app.html#/markets">Forecasts</a></div>
+    <div><a href="app.html#/leaderboard">Leaderboard</a></div>
+    <div><a href="#follow">Mirror</a></div>
+    <div><button>Developers <svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>
+      <div class="dd"><a href="app.html#/docs/oracle">Oracle<small>Read forecasts from contracts</small></a><a href="app.html#/docs/sdk">Agent SDK<small>Feed signals into your bots</small></a><a href="app.html#/docs/api">API &amp; Webhooks<small>Pay-per-call access</small></a></div></div>
+    <div><button>$VELORA <svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>
+      <div class="dd"><a href="app.html#/docs/tokenomics">Tokenomics<small>Supply, staking and fees</small></a><a href="app.html#/token">Launch status<small>Not live yet. Get notified</small></a></div></div>
+    <div><button>Resources <svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>
+      <div class="dd"><a href="#blog">Blog<small>Research and updates</small></a><a href="app.html#/docs">Docs<small>Guides and reference</small></a><a href="app.html#/docs/overview">Litepaper<small>The full design</small></a></div></div>
+  </div>
+  <div class="right">
+    <a class="icon-btn hide-m" href="#" data-link="x" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.5Z"/></svg></a>
+    <a class="icon-btn hide-m" href="#" data-link="github" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
+    <a class="btn btn-ghost hide-m" href="app.html#/token">$VELORA ↗</a>
+    <a class="btn btn-solid" href="app.html#/ask">Launch app</a>
+    <button class="icon-btn burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</nav>
+<div class="mmenu">
+  <a href="app.html#/markets">Forecasts</a><a href="app.html#/leaderboard">Leaderboard</a><a href="#follow">Mirror mode</a>
+  <a href="app.html#/docs">Docs</a><a href="#blog">Blog</a><a href="app.html#/token">$VELORA launch</a>
+  <div class="mrow"><a href="#" data-link="x">X</a><a href="#" data-link="github">GitHub</a></div>
+  <a class="btn btn-solid btn-lg" href="app.html#/ask">Launch app</a>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-copy" id="heroCopy">
+  <div class="hero-mark mark3d" style="--s:92px"></div>
+  <h1 class="serif" id="heroTitle">Market AI built on a crowd of <span class="grad-text">competing</span> models</h1>
+  <p class="sub">Velora plugs an open network of rival AI forecasters into on-chain stock tokens. Each model predicts every ticker, each prediction gets graded against live oracle prices, and only the sharpest models reach the top.</p>
+  <div class="ctas">
+    <a class="btn btn-solid btn-lg" href="app.html#/ask">Launch app</a>
+    <a class="btn btn-ghost btn-lg" href="app.html#/docs">Read the docs →</a>
+  </div>
+  </div>
+  <div class="hero-canvas-wrap"><canvas id="bars"></canvas></div>
+</header>
+
+<!-- WHAT'S -->
+<section class="whats">
+  <div class="wrap grid">
+    <h2 class="h2 serif scrub" data-scrub>The only market AI with a record anyone can audit</h2>
+    <div>
+      <span class="eyebrow">What's Velora</span>
+      <p class="scrub small" data-scrub>Most AI trading products are a single vendor's sealed model. Velora draws its signal from an open arena of competing AI models, where every call is graded against real on-chain prices. The track record is public and provable, not a marketing claim.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLAIMS EDGE -->
+<section class="claims" id="claims">
+  <div class="stick">
+    <svg class="scribble" viewBox="0 0 1200 800" preserveAspectRatio="none">
+      <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#e8c47c"/><stop offset=".5" stop-color="#b9bfd0"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient></defs>
+      <path d="M120 230 C 300 120, 420 420, 600 380 S 900 120, 1080 260"/>
+      <path d="M160 560 C 360 640, 420 300, 640 470 S 980 700, 1060 520"/>
+      <path d="M300 120 C 460 300, 760 140, 820 330 S 640 700, 420 690"/>
+      <path d="M900 120 C 760 360, 1000 480, 760 610 S 300 520, 220 380"/>
+    </svg>
+    <div class="center">
+      <h2 class="serif">Every model claims an <span class="grad-text">edge</span></h2>
+      <p>Almost none can back it up</p>
+    </div>
+    <!-- cards injected by JS -->
+  </div>
+</section>
+
+<!-- ASK -->
+<section class="ask" id="ask">
+  <div class="wrap">
+    <h2 class="h2 serif reveal">Ask in your own words, answered by the top-ranked models</h2>
+    <p class="lead reveal">A live forecast feed with a price band and confidence score for every on-chain stock token, over 1 hour, 1 day and 1 week. Ask Velora in plain language and get the blended view of the leaderboard, not one opinion.</p>
+    <div class="askbox reveal">
+      <div class="inner" id="askInner" style="cursor:pointer"><span class="typed" id="typed"></span>
+        <button class="go" aria-label="Ask" id="askGo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="chips reveal">
+      <a class="chip" href="app.html#/ask?q=NVDA%201-day%20range%3F">NVDA 1-day range?</a><a class="chip" href="app.html#/ask?q=Where%20do%20the%20top%2010%20disagree%3F">Where do the top 10 disagree?</a><a class="chip" href="app.html#/ask?q=Gap%20forecast%20at%20market%20open">Gap forecast at market open</a><a class="chip" href="app.html#/ask?q=Most%20confident%20call%20this%20week">Most confident call this week</a>
+    </div>
+  </div>
+</section>
+
+<section class="scored">
+  <div class="dot"></div>
+  <div class="cap">Every forecast is graded against live on-chain oracle prices</div>
+  <div class="vline"></div>
+</section>
+
+<!-- BUILD -->
+<section class="build" id="build">
+  <div class="wrap head">
+    <h2 class="h2 serif reveal">Build, ship and run trading agents on graded forecasts</h2>
+    <p class="reveal">Wire Velora into your dApps and bots with an on-chain oracle, an agent SDK, webhooks and a pay-per-call API settled in $VELORA or stablecoins.</p>
+  </div>
+  <div class="marq"><div class="track" id="m1"></div></div>
+  <div class="marq rev"><div class="track" id="m2"></div></div>
+</section>
+
+<!-- FOLLOW -->
+<section class="follow" id="follow">
+  <div class="wrap grid">
+    <div>
+      <h2 class="h2 serif reveal">Mirror <span class="grad-text">top-ranked</span> models on your own rules</h2>
+      <p class="lead reveal">Mirror mode copies a leading model's strategy into your wallet within limits you set: max position size, max loss per trade and a daily loss ceiling. Auto-stop ends mirroring once accuracy slips below your bar, and paper mode lets you trial any model with simulated funds first.</p>
+      <div style="margin-top:30px" class="reveal"><a class="btn btn-grad btn-lg" href="app.html#/leaderboard">Start mirroring</a></div>
+    </div>
+    <div class="bento" id="bento">
+      <div class="bcard reveal"><h5>Mirror a Model</h5><p>Copy a leaderboard strategy into your wallet</p>
+        <svg class="spark" viewBox="0 0 200 34" preserveAspectRatio="none"><path d="M0 28 L20 24 L40 26 L60 18 L80 20 L100 12 L120 15 L140 8 L160 10 L180 4 L200 6" fill="none" stroke="url(#lg)" stroke-width="2"/></svg></div>
+      <div class="bcard reveal"><h5>Backtest</h5><p>Replay any past window</p></div>
+      <div class="bcard reveal"><div class="tag">Simulated</div><h5>Paper Mode</h5><p>Trial with simulated funds</p></div>
+      <div class="bcard hl reveal"><div class="tag" style="justify-content:space-between"><span>Your limits</span><span>Edit</span></div><h5>Mirror Limits</h5>
+        <div class="row"><span>Max size</span><b>500 USDC</b></div><div class="row" style="margin-top:6px"><span>Daily cap</span><b>−3%</b></div></div>
+      <div class="bcard reveal"><div class="tag">Built-in</div><h5>Auto-stop</h5><p style="display:flex;justify-content:space-between;align-items:center">Below 58% accuracy <span class="toggle"></span></p></div>
+      <div class="bcard reveal"><h5>Multi-model Mirror</h5><p>Split capital across several leaders</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LAYER -->
+<section class="layer">
+  <div class="globe-wrap">
+    <canvas id="globe"></canvas>
+    <h2 class="h2 serif reveal">The single layer between open AI and on-chain markets</h2>
+  </div>
+  <div class="arch wrap">
+    <div class="row3 reveal">
+      <div class="aud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Traders</div>
+      <div class="aud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>dApps &amp; Agents</div>
+      <div class="aud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Developers</div>
+    </div>
+    <div class="wire"></div>
+    <div class="core-row reveal">
+      <div class="core">
+        <div class="lg"><span class="logo" style="margin:0"><svg><use href="#mark"/></svg>Velora</span></div>
+        <div class="tri"><div class="pill">Forecast Feed</div><div class="pill">Mirror Mode</div><div class="pill">Leaderboard</div></div>
+        <div class="wide">Velora On-chain Forecast Oracle</div>
+        <div class="wide alt">Open Grading &amp; Provable History</div>
+      </div>
+      <div class="side"><div>Models ranked by hit-rate and risk-adjusted return</div><div>Live intelligence for $VELORA holders</div><div>Every past call and grade auditable on-chain</div></div>
+    </div>
+    <div class="wire"></div>
+    <div class="sub-row reveal">
+      <div class="subnet">
+        <div class="icons" id="subicons"></div>
+        <div class="ttl">Open AI Subnet</div>
+        <div class="tags"><div class="track" id="tagtrack"></div></div>
+      </div>
+      <div class="side"><div>Forecasters predict, graders score against oracle prices</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" id="stats">
+  <div class="wrap">
+    <h2 class="h2 serif reveal">Designed to be verified, not taken on faith</h2>
+    <div class="row">
+      <div class="stat reveal"><div class="num"><span data-count="3">0</span></div><p>Forecast horizons: 1 hour, 1 day and 1 week</p></div>
+      <div class="stat reveal"><div class="num"><span data-count="1">0</span>:1</div><p>Model stake bridged on-chain, fully backed</p></div>
+      <div class="stat reveal"><div class="num"><span data-count="2">0</span></div><p>Ways to pay per call: $VELORA or stablecoins</p></div>
+      <div class="stat reveal"><div class="num"><span data-count="0">0</span></div><p>Inflationary emissions. Real-yield staking only</p></div>
+      <div class="stat reveal"><div class="num"><span data-count="100">0</span><span class="grad-text">%</span></div><p>Of forecasts and grades stored on-chain</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<section class="ticker">
+  <div class="lbl">Forecasts for on-chain stock tokens</div>
+  <div class="marq" style="margin-top:0"><div class="track" id="tick"></div></div>
+</section>
+
+<!-- QUESTIONS -->
+<section class="qs">
+  <div class="wrap">
+    <h2 class="h2 serif reveal">What people ask Velora</h2>
+    <div class="qstack">
+      <div class="qcard" style="top:110px"><span class="tg grad-text">CONSENSUS</span><blockquote>“Which tech stock tokens are the models leaning bullish on this week, and how many of the top 10 agree?”</blockquote><div class="foot"><div class="sq">⌕</div><div><b>Ask Velora</b><small>Built from: consensus signal · leaderboard</small></div></div></div>
+      <div class="qcard"><span class="tg grad-text">EARNINGS</span><blockquote>“How has the model I mirror done around earnings, and should I pause it before NVDA reports?”</blockquote><div class="foot"><div class="sq">⌕</div><div><b>Earnings-week mode</b><small>Built from: provable model history</small></div></div></div>
+      <div class="qcard"><span class="tg grad-text">RISK</span><blockquote>“Check my holdings against the latest forecasts: what would the models rebalance, and where do they clash?”</blockquote><div class="foot"><div class="sq">⌕</div><div><b>Portfolio analyzer</b><small>Built from: forecast feed · divergence alerts</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="blog" id="blog">
+  <div class="wrap">
+    <div class="top"><h2 class="h2 serif reveal">Notes from the lab</h2><a class="btn btn-ghost mono" href="app.html#/news" style="font-size:11px;letter-spacing:.1em">VIEW ALL</a></div>
+    <div class="cards">
+      <a class="post reveal" href="app.html#/news/audit-record"><div class="cover">A record you can audit</div><p>Why every Velora forecast and grade lives on-chain, and how to check any model yourself.</p><small>Velora Team</small></a>
+      <a class="post reveal" href="app.html#/news/how-grading-works"><div class="cover">How graders score a forecast</div><p>Forecasters predict, graders compare against oracle prices, and the network pays for accuracy.</p><small>Velora Team</small></a>
+      <a class="post reveal" href="app.html#/news/mirror-guardrails"><div class="cover">Mirroring without blind faith</div><p>Position limits, daily caps, auto-stop and paper mode: the guardrails around mirror mode.</p><small>Velora Team</small></a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA + FOOTER -->
+<section class="cta">
+  <h2 class="h2 serif reveal">Stop trusting claims. Start reading scores.</h2>
+  <div class="ctas reveal">
+    <a class="btn btn-ghost btn-lg mono" href="app.html#/markets" style="font-size:12px;letter-spacing:.08em">EXPLORE THE FORECASTS</a>
+    <a class="btn btn-solid btn-lg mono" href="app.html#/ask" style="font-size:12px;letter-spacing:.08em">LAUNCH APP <svg width="18" height="18"><use href="#mark"/></svg></a>
+  </div>
+  <div class="giant">Velora</div>
+</section>
+<footer>
+  <div class="grid">
+    <div><a class="logo" href="#" style="font-size:22px"><svg style="width:30px;height:30px"><use href="#mark"/></svg>Velora</a>
+      <div class="soc"><a href="#" data-link="x" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.5Z"/></svg></a><a href="#" data-link="github" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a></div></div>
+    <div><h6>EXPLORE</h6><ul><li><a href="app.html#/markets">Forecasts</a></li><li><a href="app.html#/leaderboard">Leaderboard</a></li><li><a href="#follow">Mirror mode</a></li><li><a href="app.html#/docs/api">Developers</a></li><li><a href="app.html#/ask">App</a></li></ul></div>
+    <div><h6>LEARN</h6><ul><li><a href="app.html#/news">Blog</a></li><li><a href="app.html#/docs">Docs</a></li><li><a href="app.html#/docs/overview">Litepaper</a></li></ul></div>
+    <div><h6>CONNECT</h6><ul><li><a href="#" data-link="x">X</a></li><li><a href="#" data-link="github">GitHub</a></li><li><a href="#" data-subscribe>Subscribe</a><span class="new">NEW</span></li><li><a href="app.html#/docs/models">Model builders</a></li></ul></div>
+  </div>
+  <div class="bot"><span>© 2026 Velora. All rights reserved.</span><div><a href="app.html#/legal/terms">Terms of Service</a><a href="app.html#/legal/privacy">Privacy Policy</a></div></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="sub" role="dialog" aria-modal="true" aria-labelledby="subT">
+  <form class="mbox" id="subForm">
+    <button type="button" class="x" aria-label="Close">&times;</button>
+    <svg style="width:40px;height:40px"><use href="#mark"/></svg>
+    <h3 id="subT" class="serif">Get the launch memo</h3>
+    <p>One email when the $VELORA token and the forecast subnet go live. No spam, unsubscribe any time.</p>
+    <input id="subEmail" type="email" placeholder="you@domain.com" autocomplete="email" />
+    <button class="btn btn-solid btn-lg" type="submit" style="width:100%;justify-content:center">Subscribe</button>
+  </form>
+</div>
+<script src="config.js"></script>
+<script src="smooth.js"></script>
+
+<script>
+/* build 3D extruded chrome monogram */
+window.build3D=function(root){(root||document).querySelectorAll('.mark3d:not([data-built])').forEach(function(el){
+  el.dataset.built=1;var L=14,s=el.getBoundingClientRect().width||84,d=s/48*0.42,h='';
+  for(var i=0;i<L;i++){var z=(i-(L-1)/2)*d,f=(i===0||i===L-1)?'url(#chrome)':'url(#chromeEdge)';
+    h+='<svg viewBox="0 0 48 48" fill="'+f+'" style="transform:translateZ('+z.toFixed(2)+'px)"><use href="#vglyph"/></svg>';}
+  el.innerHTML='<div class="rot">'+h+'</div>';});};
+build3D();
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* hero title word animation */
+(()=>{const h=$('#heroTitle');let i=0;
+  const walk=n=>{[...n.childNodes].forEach(c=>{
+    if(c.nodeType===3){const f=document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(t);return}
+        const s=document.createElement('span');s.className='w';s.textContent=t;s.style.animationDelay=(.15+i++*.07)+'s';f.append(s)});
+      c.replaceWith(f)}
+    else{c.classList.add('w');c.style.animationDelay=(.15+i++*.07)+'s'}})};walk(h)})();
+
+/* copy CA */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)};
+/* external links from config.js */
+const CFG=window.VELORA_CONFIG||{};
+$$('[data-link]').forEach(a=>{const u=CFG[a.dataset.link];if(u){a.href=u;a.target='_blank';a.rel='noopener'}});
+/* mobile menu */
+$('.burger').onclick=()=>document.body.classList.toggle('menu-open');
+$$('.mmenu a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('menu-open')));
+/* subscribe modal */
+$$('[data-subscribe]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('#sub').classList.add('open');setTimeout(()=>$('#subEmail').focus(),50)}));
+$('#sub').addEventListener('click',e=>{if(e.target.id==='sub'||e.target.closest('.x'))$('#sub').classList.remove('open')});
+$('#subForm').onsubmit=e=>{e.preventDefault();const v=$('#subEmail').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Enter a valid email address');return}
+  const l=JSON.parse(localStorage.getItem('velora.subs')||'[]');if(!l.includes(v))l.push(v);localStorage.setItem('velora.subs',JSON.stringify(l));
+  $('#sub').classList.remove('open');$('#subEmail').value='';toast('Subscribed. You will hear from us at launch.')};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#sub').classList.remove('open')});
+
+/* ---------- HERO: 3D bar wave field ---------- */
+(()=>{
+  const cv=$('#bars'),ctx=cv.getContext('2d');let W,H,dpr;
+  const COLS=70,ROWS=34;
+  function size(){dpr=Math.min(devicePixelRatio,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener('resize',size);
+  let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const c1=[64,68,80],c2=[168,174,188],c3=[246,236,212];
+  function col(h,shade){let c;if(h<.5){const t=h*2;c=c1.map((v,i)=>lerp(v,c2[i],t))}else{const t=(h-.5)*2;c=c2.map((v,i)=>lerp(v,c3[i],t))}
+    return `rgb(${c.map(v=>v*shade|0).join(',')})`}
+  let t0=performance.now(),visible=true;
+  new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(cv);
+  function frame(now){
+    requestAnimationFrame(frame);if(!visible)return;
+    const t=(now-t0)/1000*(reduce?0:1);
+    const rect=cv.parentElement.getBoundingClientRect();
+    const prog=Math.min(Math.max(-rect.top/(rect.height-innerHeight||1),0),1);
+    ctx.clearRect(0,0,W,H);
+    const f=Math.max(W,900)*0.9, camH=13+prog*8, horizon=H*(0.12+my*.04), zc=13-prog*3, spanX=36, cell=spanX*2/COLS;
+    const rot=mx*.25;
+    for(let r=ROWS-1;r>=0;r--){
+      for(let k=COLS-1;k>=0;k--){
+        // draw outer columns first, center last, for proper overlap
+        const c=k%2?(COLS/2+((k-1)>>1)):(COLS/2-1-(k>>1));
+        if(c<0||c>=COLS)continue;
+        let x=-spanX+c*cell+cell, z=r*cell;
+        x+=z*rot*.4;
+        const n=(Math.sin(x*.18+t*.9)+Math.sin(z*.25-t*.7)+Math.sin((x+z)*.1+t*.5))/3;
+        const hN=(n+1)/2;
+        const h=0.3+hN*5.5*(1-prog*.3);
+        const w=cell*.44;
+        const P=(px,py,pz)=>{const d=pz+zc;return[W/2+px*f/d/1.6,horizon+(camH-py)*f/d/1.6]};
+        const zf=z-w, zb=z+w;
+        const [ax,ay]=P(x-w,h,zf),[bx,by]=P(x+w,h,zf),[cx_,cy]=P(x+w,0,zf),[dx,dy]=P(x-w,0,zf);
+        const [ex,ey]=P(x-w,h,zb),[gx,gy]=P(x+w,h,zb);
+        if(dy<-50||ay>H+50||bx<-20||ax>W+20)continue;
+        const fade=1-r/ROWS*.85;
+        // side face
+        const side=x<0?[P(x+w,h,zb),P(x+w,0,zb)]:[P(x-w,h,zb),P(x-w,0,zb)];
+        ctx.fillStyle=col(hN,.35*fade);
+        ctx.beginPath();
+        if(x<0){ctx.moveTo(bx,by);ctx.lineTo(side[0][0],side[0][1]);ctx.lineTo(side[1][0],side[1][1]);ctx.lineTo(cx_,cy)}
+        else{ctx.moveTo(ax,ay);ctx.lineTo(side[0][0],side[0][1]);ctx.lineTo(side[1][0],side[1][1]);ctx.lineTo(dx,dy)}
+        ctx.fill();
+        // front face
+        ctx.fillStyle=col(hN,.55*fade);ctx.fillRect(ax,ay,bx-ax,dy-ay);
+        // top face
+        ctx.fillStyle=col(hN,(0.7+hN*.6)*fade);
+        ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(gx,gy);ctx.lineTo(ex,ey);ctx.closePath();ctx.fill();
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- scroll-scrub word reveal ---------- */
+$$('[data-scrub]').forEach(el=>{el.innerHTML=el.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ')});
+function scrub(){
+  $$('[data-scrub]').forEach(el=>{const r=el.getBoundingClientRect();
+    const p=Math.min(Math.max((innerHeight*.85-r.top)/(innerHeight*.6),0),1);
+    const sp=el.children,n=Math.floor(p*sp.length);
+    for(let i=0;i<sp.length;i++)sp[i].classList.toggle('on',i<n)})}
+
+/* ---------- claims: floating model cards ---------- */
+const models=[
+  ['Momentum model',-.05,-.33,26,'tall'],['Sentiment',.33,-.24,0],['Macro model',-.36,-.16,0],
+  ['Volatility',.36,-.06,14],['Earnings model',-.33,.1,20,'tall'],['Mean reversion',.32,.26,18,'tall'],
+  ['Order flow',-.17,.38,0],['Search',.06,.42,0]];
+const stick=$('#claims .stick');
+const mcards=models.map(([name,x,y,bars,tall])=>{
+  const d=document.createElement('div');d.className='mcard';d.textContent=name;
+  if(bars){const bc=document.createElement('div');bc.className='bc';
+    for(let i=0;i<bars;i++){const b=document.createElement('i');b.style.height=(tall?40+Math.random()*40:14+Math.random()*10)+'px';b.style.animationDelay=(-Math.random()*1.6)+'s';b.style.animationDuration=(1+Math.random()*1.4)+'s';bc.append(b)}
+    d.append(bc)}
+  stick.append(d);return {d,x,y,ph:Math.random()*6}});
+const paths=$$('.scribble path');paths.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p._L=L});
+function claims(t){
+  const sec=$('#claims'),r=sec.getBoundingClientRect();
+  const p=Math.min(Math.max(-r.top/(r.height-innerHeight),0),1);
+  const spread=1-Math.max(0,(p-.45)/.55)*.75; // converge later
+  const sc=1-Math.max(0,(p-.45)/.55)*.55;
+  mcards.forEach(m=>{const fx=Math.sin(t/1400+m.ph)*8,fy=Math.cos(t/1700+m.ph)*8;
+    const X=m.x*innerWidth*spread+fx, Y=m.y*innerHeight*spread+fy;
+    m.d.style.transform=`translate(-50%,-50%) translate(${X}px,${Y}px) scale(${sc})`;
+    m.d.style.left='50%';m.d.style.top='50%';m.d.style.opacity=Math.min(1,p*6)});
+  const draw=Math.min(1,p/.5);
+  paths.forEach((pa,i)=>pa.style.strokeDashoffset=pa._L*(1-Math.min(1,Math.max(0,draw*1.3-i*.1))));
+  const c=$('#claims .center');c.style.opacity=1-Math.max(0,(p-.7)/.3)*.7;c.style.transform=`scale(${1-Math.max(0,(p-.45)/.55)*.4})`;
+}
+
+/* ---------- typing in ask box ---------- */
+(()=>{const qs=['Which AI stocks do the top models favor this week?','What is the 1-day range for TSLA?','Where do the leading models disagree most?','Expected gap for NVDA at the open?'];
+  const el=$('#typed');let qi=0,ci=0,del=false;
+  $('#askInner').onclick=()=>{location.href='app.html#/ask?q='+encodeURIComponent(qs[qi])};
+  (function tick(){const q=qs[qi];
+    if(!del){ci++;el.textContent=q.slice(0,ci);if(ci===q.length){del=true;return setTimeout(tick,1800)}}
+    else{ci--;el.textContent=q.slice(0,ci);if(ci===0){del=false;qi=(qi+1)%qs.length}}
+    setTimeout(tick,del?22:48)})()})();
+
+/* ---------- feature marquee ---------- */
+const ic={
+  feed:'<path d="M4 18 9 12l4 3 7-9"/><path d="M15 6h5v5"/>',
+  oracle:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+  cons:'<path d="M5 12l4 4L19 6"/>',
+  div:'<path d="M12 3 2 21h20Z"/><path d="M12 10v5M12 18v.5"/>',
+  earn:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  gap:'<path d="M4 16h6V8h4v8h6"/>',
+  vol:'<path d="M3 12h3l3-7 4 14 3-7h5"/>',
+  sdk:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>'};
+const feats=[
+ ['feed','Forecast Feed','A price band and confidence score per stock token, at 1h, 1d and 1w.'],
+ ['oracle','On-chain Oracle','Read forecasts straight from your contracts, for dApps and agents.'],
+ ['cons','Consensus Signal','Lights up when most top-ranked models point the same way.'],
+ ['div','Divergence Alerts','Flags high-uncertainty moments when leaders sharply disagree.'],
+ ['earn','Earnings-week Mode','How each model has historically done around earnings.'],
+ ['gap','Open-gap Forecast','The expected move for each token when US markets open.'],
+ ['vol','Volatility Forecast','Expected volatility per token, next to the direction call.'],
+ ['sdk','Agent SDK','Let trading agents use graded forecasts in their decision loop.']];
+const card=([k,t,d])=>`<div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></div><h4>${t}</h4><p>${d}</p></div>`;
+const a=feats.slice(0,4),b=feats.slice(4);
+$('#m1').innerHTML=[...feats,...feats].map(card).join('');
+$('#m2').innerHTML=[...b,...a,...b,...a].map(card).join('');
+
+/* ---------- subnet icons & tags ---------- */
+$('#subicons').innerHTML=Object.values(ic).concat(Object.values(ic).slice(0,4)).map((p,i)=>`<span style="animation-delay:${i*.25}s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${p}</svg></span>`).join('');
+const tags=['Forecasters','Graders','Oracles','Price feeds','DEX pools','Liquidity','Rewards','Leaderboard','Webhooks','API','SDK'];
+$('#tagtrack').innerHTML=[...tags,...tags].map(t=>`<span>${t} ·</span>`).join('');
+
+/* ---------- ticker ---------- */
+const tk=['NVDA','AAPL','TSLA','MSFT','AMZN','META','GOOGL','SPY','QQQ','AMD','PLTR','NFLX','COIN','HOOD'];
+$('#tick').innerHTML=[...tk,...tk].map(s=>{const v=(Math.random()*4-1.2).toFixed(2);return `<a class="t" href="app.html#/markets/${s}">${s}<small class="${v<0?'dn':''}">${v<0?'▼':'▲'} ${Math.abs(v)}%</small></a>`}).join('');
+
+/* ---------- globe ---------- */
+(()=>{
+  const cv=$('#globe'),ctx=cv.getContext('2d');let W,H,dpr;
+  function size(){dpr=Math.min(devicePixelRatio,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener('resize',size);
+  const N=420,pts=[];
+  for(let i=0;i<N;i++){const y=1-i/(N-1)*2,r=Math.sqrt(1-y*y),th=i*2.39996;pts.push([Math.cos(th)*r,y,Math.sin(th)*r])}
+  const edges=[];
+  for(let i=0;i<N;i++){const d=[];for(let j=0;j<N;j++)if(j!==i){const dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1],dz=pts[i][2]-pts[j][2];d.push([dx*dx+dy*dy+dz*dz,j])}
+    d.sort((a,b)=>a[0]-b[0]);for(let k=0;k<3;k++)if(i<d[k][1])edges.push([i,d[k][1]])}
+  const big=[...Array(9)].map(()=>Math.random()*N|0);
+  let vis=false;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+  function frame(now){requestAnimationFrame(frame);if(!vis)return;
+    const a=now/9000*(reduce?0:1),tilt=.35,R=Math.min(W,H)*.48;ctx.clearRect(0,0,W,H);
+    const P=pts.map(([x,y,z])=>{let X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);let Y=y*Math.cos(tilt)-Z*Math.sin(tilt);Z=y*Math.sin(tilt)+Z*Math.cos(tilt);return[W/2+X*R,H/2+Y*R,Z]});
+    ctx.lineWidth=.6;
+    edges.forEach(([i,j])=>{const z=(P[i][2]+P[j][2])/2,al=.06+(z+1)*.12;ctx.strokeStyle=`rgba(205,210,222,${al})`;ctx.beginPath();ctx.moveTo(P[i][0],P[i][1]);ctx.lineTo(P[j][0],P[j][1]);ctx.stroke()});
+    P.forEach(([x,y,z])=>{ctx.fillStyle=`rgba(220,224,234,${.15+(z+1)*.3})`;ctx.fillRect(x-.8,y-.8,1.6,1.6)});
+    big.forEach((i,k)=>{const [x,y,z]=P[i];const s=3+(z+1)*4;const g=ctx.createRadialGradient(x,y,0,x,y,s*3);
+      const c=k%3===0?'232,196,124':k%3===1?'215,219,230':'246,238,220';
+      g.addColorStop(0,`rgba(${c},${.35+(z+1)*.3})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s*3,0,7);ctx.fill();
+      ctx.fillStyle=`rgba(240,240,236,${.4+(z+1)*.3})`;ctx.beginPath();ctx.arc(x,y,s*.6,0,7);ctx.fill()});
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- reveal + counters ---------- */
+const SM=window.VeloraSmooth?window.VeloraSmooth.init(window,{offset:96}):null;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+  const el=e.target;const sib=[...el.parentElement.children].filter(c=>c.classList.contains('reveal'));
+  el.style.transitionDelay=(Math.min(sib.indexOf(el),6)*.09)+'s';el.classList.add('in');io.unobserve(el)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.count,st=performance.now();
+  (function s(n){const p=Math.min((n-st)/1600,1),v=1-Math.pow(1-p,3);el.textContent=Math.round(to*v);if(p<1)requestAnimationFrame(s)})(st);co.unobserve(el)}),{threshold:.6});
+$$('[data-count]').forEach(el=>co.observe(el));
+
+/* bento tilt */
+const bento=$('#bento');
+bento.addEventListener('pointermove',e=>{const r=bento.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  bento.style.transform=`rotateY(${x*8}deg) rotateX(${-y*8}deg)`});
+bento.addEventListener('pointerleave',()=>bento.style.transform='');
+bento.style.transition='transform .4s ease-out';bento.parentElement.style.perspective='1200px';
+
+/* main loop for scroll effects */
+/* hero parallax, nav state, stacked question cards */
+const heroCopy=$('#heroCopy'),navEl=$('.nav'),qcards=$$('.qcard');
+function scrollFx(){
+  const y=scrollY,vh=innerHeight;
+  if(y<vh*1.2){const p=Math.min(y/(vh*.8),1);heroCopy.style.transform=`translate3d(0,${y*.32}px,0) scale(${1-p*.06})`;heroCopy.style.opacity=1-p*1.05;}
+  navEl.classList.toggle('scrolled',y>40);
+  for(let i=0;i<qcards.length-1;i++){
+    const a=qcards[i].getBoundingClientRect(),b=qcards[i+1].getBoundingClientRect();
+    const p=Math.min(Math.max((a.bottom-b.top)/a.height,0),1);
+    qcards[i].style.transform=`scale(${1-p*.07})`;qcards[i].style.filter=`brightness(${1-p*.45})`;
+  }
+}
+(function loop(t){scrub();claims(t);scrollFx();requestAnimationFrame(loop)})(0);
+</script>
+</body>
+</html>

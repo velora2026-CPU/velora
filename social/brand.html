@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#08090c;overflow:hidden}
+.art{position:relative;overflow:hidden;background:#08090c;color:#ededea;font-family:Inter,sans-serif}
+.spot{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% -10%,rgba(255,250,235,.13),transparent 60%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 20%,#000 20%,transparent 75%)}
+.grain{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+canvas{position:absolute;left:0;bottom:0;width:100%}
+.mark{position:absolute;perspective:900px}
+.mark .rot{position:absolute;inset:0;transform-style:preserve-3d}
+.mark .rot svg{position:absolute;inset:0;width:100%;height:100%}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.035em}
+.gold{color:#e8c47c;font-style:italic}
+.mono{font-family:"JetBrains Mono",monospace}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e2e5ef"/><stop offset=".47" stop-color="#7a8096"/>
+      <stop offset=".55" stop-color="#fbfbfd"/><stop offset=".8" stop-color="#9aa0b4"/><stop offset="1" stop-color="#eceef5"/>
+    </linearGradient>
+    <linearGradient id="chromeEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0ba"/><stop offset=".5" stop-color="#4a5068"/><stop offset="1" stop-color="#22263a"/></linearGradient>
+    <symbol id="vglyph" viewBox="0 0 48 48"><path d="M3 7h12.4L24 31.2 32.6 7H45L30.2 42.5H17.8Z"/></symbol>
+  </defs>
+</svg>
+<div class="art" id="art"></div>
+<script>
+const type = new URLSearchParams(location.search).get('type') || 'profile';
+const art = document.getElementById('art');
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630] }[type];
+art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
+
+function mark(size, x, y, rotY, rotX) {
+  const L = 16, d = size / 48 * .45; let h = '';
+  for (let i = 0; i < L; i++) { const z = (i - (L - 1) / 2) * d, f = i === L - 1 ? 'url(#chrome)' : 'url(#chromeEdge)'; h += `<svg viewBox="0 0 48 48" fill="${f}" style="transform:translateZ(${z}px)"><use href="#vglyph"/></svg>`; }
+  return `<div class="mark" style="width:${size}px;height:${size}px;left:${x}px;top:${y}px"><div class="rot" style="transform:rotateX(${rotX}deg) rotateY(${rotY}deg)">${h}</div></div>`;
+}
+function terrain(cv, opt) {
+  const dpr = 2, w = cv.clientWidth, hgt = cv.clientHeight; cv.width = w * dpr; cv.height = hgt * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const t = 2.2, COLS = opt.cols, ROWS = opt.rows, span = opt.span, cell = span * 2 / COLS, fz = w * opt.f, camH = opt.camH, hor = hgt * opt.hor, zc = opt.zc;
+  for (let r = ROWS - 1; r >= 0; r--) for (let k = COLS - 1; k >= 0; k--) {
+    const c = k % 2 ? (COLS / 2 + ((k - 1) >> 1)) : (COLS / 2 - 1 - (k >> 1));
+    const x = -span + c * cell + cell + opt.shift, z = r * cell;
+    const n = (Math.sin(x * .18 + t * .9) + Math.sin(z * .25 - t * .7) + Math.sin((x + z) * .1 + t * .5)) / 3, hn = (n + 1) / 2, hh = .3 + hn * opt.amp, bw = cell * .44;
+    const P = (px, py, pz) => [w / 2 + px * fz / (pz + zc) / 1.6, hor + (camH - py) * fz / (pz + zc) / 1.6];
+    const [ax, ay] = P(x - bw, hh, z - bw), [bx] = P(x + bw, hh, z - bw), [, dy] = P(x - bw, 0, z - bw), [ex, ey] = P(x - bw, hh, z + bw), [gx, gy] = P(x + bw, hh, z + bw);
+    if (bx < -20 || ax > w + 20) continue;
+    const fade = 1 - r / ROWS * .85, col = [70 + 170 * hn, 74 + 160 * hn, 86 + 130 * hn].map(v => v | 0);
+    const side = x < 0 ? [P(x + bw, hh, z + bw), P(x + bw, 0, z + bw)] : [P(x - bw, hh, z + bw), P(x - bw, 0, z + bw)];
+    ctx.fillStyle = `rgba(${col.map(v => v * .4 | 0)},${fade})`; ctx.beginPath();
+    if (x < 0) { ctx.moveTo(bx, ay); ctx.lineTo(side[0][0], side[0][1]); ctx.lineTo(side[1][0], side[1][1]); ctx.lineTo(bx, dy); } else { ctx.moveTo(ax, ay); ctx.lineTo(side[0][0], side[0][1]); ctx.lineTo(side[1][0], side[1][1]); ctx.lineTo(ax, dy); } ctx.fill();
+    ctx.fillStyle = `rgba(${col.map(v => v * .62 | 0)},${fade})`; ctx.fillRect(ax, ay, bx - ax, dy - ay);
+    ctx.fillStyle = `rgba(${col},${fade})`; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.lineTo(gx, gy); ctx.lineTo(ex, ey); ctx.fill();
+  }
+}
+
+if (type === 'profile') {
+  art.innerHTML = `<div class="spot" style="background:radial-gradient(circle at 50% 38%,rgba(255,250,235,.16),transparent 58%)"></div><div class="grain"></div>
+    ${mark(230, 85, 78, -24, 8)}
+    <div style="position:absolute;left:120px;right:120px;top:328px;height:18px;border-radius:50%;background:radial-gradient(rgba(200,205,220,.35),transparent 70%);filter:blur(6px)"></div>`;
+}
+if (type === 'banner') {
+  art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)"></canvas><div class="grain"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,12,.0) 0%,rgba(8,9,12,.0) 40%,rgba(8,9,12,.85) 62%,rgba(8,9,12,.96) 100%)"></div>
+    <div style="position:absolute;right:110px;top:118px;width:560px">
+      <div class="mono" style="font-size:13px;letter-spacing:.18em;color:#8d9099;margin-bottom:18px">VELORA &nbsp;/&nbsp; FORECAST NETWORK</div>
+      <div class="serif" style="font-size:74px;line-height:.98">Market AI,<br><span class="gold">scored</span> in public.</div>
+      <div style="margin-top:24px;font-size:17px;color:#a9acb4;line-height:1.5">Competing models forecast every stock token.<br>Every call graded against oracle prices.</div>
+    </div>`;
+  terrain(document.getElementById('cv'), { cols: 80, rows: 26, span: 44, f: .55, camH: 9, hor: .05, zc: 10, amp: 4.5, shift: -9 });
+}
+if (type === 'og') {
+  art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 80%,transparent)"></canvas><div class="grain"></div>
+    ${mark(86, 557, 70, -24, 6)}
+    <div style="position:absolute;left:0;right:0;top:196px;text-align:center">
+      <div class="serif" style="font-size:76px;line-height:1">Market AI, <span class="gold">scored</span> in public.</div>
+      <div style="margin-top:20px;font-size:21px;color:#a9acb4">An open network of competing models forecasting every stock token.</div>
+    </div>`;
+  terrain(document.getElementById('cv'), { cols: 70, rows: 22, span: 40, f: .6, camH: 10, hor: .1, zc: 11, amp: 4.5, shift: 0 });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Velora App</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#08090c" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c47c"/><stop offset=".55" stop-color="#b9bfd0"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#dfe3f2"/><stop offset=".46" stop-color="#7a819e"/>
+      <stop offset=".54" stop-color="#f7f8ff"/><stop offset=".78" stop-color="#9ba2bd"/><stop offset="1" stop-color="#eef0fa"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-.5 -.5;.5 .5;-.5 -.5" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="chromeEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0ba"/><stop offset=".5" stop-color="#4a5068"/><stop offset="1" stop-color="#22263a"/></linearGradient>
+    <symbol id="vglyph" viewBox="0 0 48 48"><path d="M3 7h12.4L24 31.2 32.6 7H45L30.2 42.5H17.8Z"/></symbol>
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path d="M3 7h12.4L24 31.2 32.6 7H45L30.2 42.5H17.8Z" fill="url(#chrome)"/>
+      <path d="M15.4 7 24 31.2" stroke="#fff" stroke-opacity=".55" stroke-width=".8" fill="none"/>
+      <path d="M3 7h12.4" stroke="#fff" stroke-opacity=".9" stroke-width=".8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side">
+    <a class="brand" href="index.html"><svg><use href="#mark"/></svg>Velora <span class="badge">BETA</span></a>
+    <nav class="nav" id="nav"></nav>
+    <div class="tokcard">
+      <div class="h">$VELORA <span class="badge">PRE-LAUNCH</span></div>
+      <p>The token is not live yet. There is no official contract address. Ignore anyone sharing one before launch.</p>
+      <div class="row"><a class="btn sm solid" style="flex:1" href="#/token">Get notified</a><a class="btn sm" style="flex:1" href="#/docs/tokenomics">Tokenomics</a></div>
+    </div>
+    <div class="sidefoot">
+      <a class="ib" data-link="x" href="#" aria-label="X"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.5Z"/></svg></a>
+      <a class="ib" data-link="github" href="#" aria-label="GitHub"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
+      <a class="ib" href="index.html" aria-label="Website" title="Back to website"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></a>
+    </div>
+  </aside>
+
+  <header class="top">
+    <button class="ib burger" id="burger" aria-label="Menu" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="crumb" id="crumb"></div>
+    <div class="search" id="searchBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search symbols, pages...<span class="kbd">Ctrl K</span></div>
+    <div class="right">
+      <a class="btn hide-m mono" href="#/token" style="font-size:11.5px"><span class="dot warn"></span>$VELORA · soon</a>
+      <a class="ib hide-m" data-link="x" href="#" aria-label="X"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8Zm-1.1 16.2h1.7L7.4 4.7H5.5Z"/></svg></a>
+      <a class="ib hide-m" data-link="github" href="#" aria-label="GitHub"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
+      <div class="acct" id="acct"></div>
+      <a class="btn solid" href="#/docs"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5"/></svg>Docs</a>
+    </div>
+  </header>
+
+  <div class="ticker"><div class="track" id="tick"></div></div>
+  <main id="main"><div id="view"></div></main>
+
+  <footer class="status" id="status"></footer>
+  <nav class="bottomnav" id="bottomnav"></nav>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* build 3D extruded chrome monogram */
+window.build3D=function(root){(root||document).querySelectorAll('.mark3d:not([data-built])').forEach(function(el){
+  el.dataset.built=1;var L=14,s=el.getBoundingClientRect().width||84,d=s/48*0.42,h='';
+  for(var i=0;i<L;i++){var z=(i-(L-1)/2)*d,f=(i===0||i===L-1)?'url(#chrome)':'url(#chromeEdge)';
+    h+='<svg viewBox="0 0 48 48" fill="'+f+'" style="transform:translateZ('+z.toFixed(2)+'px)"><use href="#vglyph"/></svg>';}
+  el.innerHTML='<div class="rot">'+h+'</div>';});};
+</script>
+<script src="config.js"></script>
+<script src="smooth.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
