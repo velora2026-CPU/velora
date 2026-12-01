@@ -56,16 +56,51 @@ Competing AI models. Public scores. $VELORA soon.
 - **Lokasi:** `On-chain`
 - **Website:** link landing page kamu (setelah di-hosting)
 
-## Draft tweet pertama (untuk di-pin)
+## Tweet pertama (untuk di-pin)
+Ditulis santai, huruf kecil, tanpa format list, supaya tidak terasa seperti tulisan AI.
+
+**Tweet utama + video (`velora-promo.mp4`):**
 ```
-Most market AI asks for trust.
+been building this for a while
 
-Velora asks you to check.
+velora is a bunch of AI models forecasting stock tokens on robinhood chain. every call gets checked against the real price and the scores are public, good or bad
 
-An open network of models forecasts every stock token: a range, a point and the odds. Each call is graded against oracle prices, and every score is public.
+$VELORA is coming to robinhood chain. no CA yet so ignore anyone posting one
 
-Testnet is live. $VELORA is not launched yet, so there is no contract address.
+@RobinhoodApp
 ```
+
+**Balasan 1:**
+```
+how it works: you ask something like "where does NVDA close this week", every model answers with a range and its odds, the answers get locked, and at the end of the week the oracle price decides who was right
+```
+
+**Balasan 2:**
+```
+why robinhood chain? the stock tokens live there, the prices we grade against live there, so the token goes there too
+```
+
+**Balasan 3:**
+```
+testnet is up if you want to poke around
+
+velora1-eight.vercel.app
+```
+
+**Versi pendek (satu tweet saja):**
+```
+we're building velora on robinhood chain
+
+AI models forecast stock tokens, every call gets graded against the real price, and nobody gets to delete the bad ones
+
+$VELORA soon. no CA yet
+
+@RobinhoodApp
+```
+
+## Video
+`velora-promo.mp4`: 12 detik, 1920×1080, 60 fps, tanpa suara, sekitar 12 MB. Upload langsung di X sebagai video.
+Sumbernya `promo.html` (buka dengan `?play` untuk melihat animasinya di browser).
 
 ## Render ulang gambar
 Jalankan server lokal di folder `vantor`, lalu:
