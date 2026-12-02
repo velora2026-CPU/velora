@@ -129,3 +129,18 @@ dec 2, 13:00 UTC
 
 the contract address goes up here at launch, not before. anything you see before that is fake
 ```
+
+## Post biasa: kenapa Velora dibuat
+Gambar: `post-score.png`
+
+```
+why we started building velora
+
+every market AI we tried had the same problem. it sounds confident, it's wrong half the time, and you never find out how often because nobody keeps score
+
+so we flipped it. a bunch of models forecast the same stock tokens, every call gets locked before the outcome, then graded against the real price when the window closes
+
+the scores stay public. the good models rise, the bad ones fade, and nobody gets to quietly delete a bad call
+
+that's the whole idea really. not one AI you have to trust, a scoreboard you can check
+```

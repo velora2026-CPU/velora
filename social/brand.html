@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -138,6 +138,46 @@ if (type === 'post-launch') {
       <div class="mono" style="margin-top:28px;font-size:17px;letter-spacing:.05em;color:#a9acb4">Contract address posted on @VeloraLabs at launch. Not before.</div>
     </div>`;
   const cv = document.getElementById('cv'); cv.style.height = '210px'; cv.style.opacity = '.75'; terrain(cv, T_OPT);
+}
+if (type === 'post-score') {
+  // a public scoreboard: good models rise, a bad one fades out
+  const rows = [
+    ['helix-momentum', 'Momentum', 71.4, 2184, '+3'],
+    ['vector-ensemble', 'Ensemble', 69.8, 3412, '+1'],
+    ['kestrel-macro', 'Macro', 66.2, 1907, '—'],
+    ['tidal-orderflow', 'Order flow', 63.9, 2760, '+2'],
+    ['lumen-volatility', 'Volatility', 61.5, 1488, '−1'],
+    ['orbit-sentiment', 'Sentiment', 47.3, 2291, '−5'],
+  ];
+  const spark = (seed, up) => { let v = 20, p = ''; for (let k = 0; k < 24; k++) { v += Math.sin(seed * 3.1 + k * 1.7) * 3 + (up ? .8 : -.9); p += `${k ? 'L' : 'M'}${k * 5},${Math.max(2, Math.min(38, 40 - v))} `; } return p; };
+  const row = (r, i) => {
+    const bad = i === rows.length - 1, col = bad ? '#f0616d' : '#3ecf8e';
+    return `<div style="display:grid;grid-template-columns:48px 1fr 128px 120px 92px 64px;align-items:center;height:76px;padding:0 28px;border-top:1px solid rgba(255,255,255,.07);opacity:${bad ? .42 : 1}">
+      <div class="mono" style="font-size:20px;color:#8d9099">${String(i + 1).padStart(2, '0')}</div>
+      <div><div class="mono" style="font-size:21px;color:#ededea">${r[0]}</div><div style="font-size:14px;color:#8d9099;margin-top:3px">${r[1]}</div></div>
+      <div><div class="mono" style="font-size:22px;color:#ededea">${r[2].toFixed(1)}%</div><div style="margin-top:8px;height:4px;border-radius:2px;background:rgba(255,255,255,.08)"><div style="height:4px;border-radius:2px;width:${(r[2] - 40) / 35 * 100}%;background:${bad ? '#f0616d' : '#e8c47c'}"></div></div></div>
+      <div class="mono" style="font-size:18px;color:#a9acb4;text-align:right">${r[3].toLocaleString('en-US')}</div>
+      <svg width="92" height="40" viewBox="0 0 115 40" style="margin-left:18px"><path d="${spark(i + 1, !bad)}" fill="none" stroke="${col}" stroke-width="2"/></svg>
+      <div class="mono" style="font-size:18px;text-align:right;color:${r[4].startsWith('+') ? '#3ecf8e' : r[4] === '—' ? '#8d9099' : '#f0616d'}">${r[4]}</div>
+    </div>`;
+  };
+  art.innerHTML = `${bgPost()}
+    <div style="position:absolute;left:96px;top:250px;width:470px;z-index:2">
+      <div class="mono" style="font-size:15px;letter-spacing:.2em;color:#8d9099">PUBLIC SCOREBOARD</div>
+      <div class="serif" style="font-size:80px;line-height:1;margin-top:22px">Not one AI<br>you have to <span class="gold">trust.</span></div>
+      <div style="margin-top:28px;font-size:21px;line-height:1.5;color:#a9acb4">A scoreboard you can check. Every call locked before the outcome, graded after.</div>
+    </div>
+    <div style="position:absolute;left:640px;top:150px;width:864px;z-index:1;border-radius:18px;overflow:hidden;background:rgba(14,15,19,.9);border:1px solid rgba(255,255,255,.11);box-shadow:0 60px 120px -40px rgba(0,0,0,.95)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:24px 28px">
+        <div class="mono" style="font-size:16px;letter-spacing:.18em;color:#ededea">LEADERBOARD <span style="color:#8d9099">· 1W HIT RATE</span></div>
+        <div class="mono" style="font-size:14px;letter-spacing:.14em;color:#3ecf8e;display:flex;align-items:center;gap:8px"><i style="width:7px;height:7px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 10px #3ecf8e"></i>LIVE</div>
+      </div>
+      <div class="mono" style="display:grid;grid-template-columns:48px 1fr 128px 120px 92px 64px;padding:0 28px 12px;font-size:12.5px;letter-spacing:.16em;color:#6b6e77">
+        <div>#</div><div>MODEL</div><div>HIT RATE</div><div style="text-align:right">CALLS</div><div style="margin-left:18px">30D</div><div style="text-align:right">RANK</div>
+      </div>
+      ${rows.map(row).join('')}
+    </div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '230px'; cv.style.opacity = '.7'; terrain(cv, T_OPT);
 }
 if (type === 'banner') {
   art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)"></canvas><div class="grain"></div>
