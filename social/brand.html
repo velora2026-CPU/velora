@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -178,6 +178,39 @@ if (type === 'post-score') {
       ${rows.map(row).join('')}
     </div>`;
   const cv = document.getElementById('cv'); cv.style.height = '230px'; cv.style.opacity = '.7'; terrain(cv, T_OPT);
+}
+if (type === 'post-split') {
+  // two forecasts side by side: one the models agree on, one they split on
+  const MODELS12 = ['helix', 'kestrel', 'orbit', 'lumen', 'quarry', 'tidal', 'sable', 'vector', 'atlas', 'ember', 'north', 'drift'];
+  const card = (sym, name, ups, verdict, vcol, note, dim) => {
+    const chips = MODELS12.map((m, i) => { const up = i < ups; const c = up ? '#3ecf8e' : '#f0616d';
+      return `<div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:9px;background:${up ? 'rgba(62,207,142,.08)' : 'rgba(240,97,109,.08)'};border:1px solid ${up ? 'rgba(62,207,142,.25)' : 'rgba(240,97,109,.25)'}">
+        <span style="color:${c};font-size:13px">${up ? '▲' : '▼'}</span><span class="mono" style="font-size:14px;color:#c9cbd1">${m}</span></div>`; }).join('');
+    const pct = ups / 12 * 100;
+    return `<div style="width:600px;padding:30px;border-radius:20px;background:rgba(14,15,19,.9);border:1px solid rgba(255,255,255,.11);box-shadow:0 50px 100px -40px rgba(0,0,0,.95)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div><span class="mono" style="font-size:26px;color:#ededea;letter-spacing:.04em">${sym}</span><span style="font-size:16px;color:#8d9099;margin-left:12px">${name}</span></div>
+        <div class="mono" style="font-size:14px;letter-spacing:.16em;color:#8d9099">1D FORECAST</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px">${chips}</div>
+      <div style="margin-top:24px;display:flex;align-items:center;gap:16px">
+        <div class="mono" style="font-size:40px;color:#ededea">${ups}<span style="color:#6b6e77">/12</span></div>
+        <div style="flex:1"><div class="mono" style="font-size:12.5px;letter-spacing:.16em;color:#8d9099;margin-bottom:8px">AGREE ON DIRECTION</div>
+          <div style="height:6px;border-radius:3px;background:rgba(240,97,109,.35)"><div style="height:6px;border-radius:3px;width:${pct}%;background:#3ecf8e"></div></div></div>
+      </div>
+      <div style="margin-top:22px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid ${vcol}55;background:${vcol}12">
+        <span class="mono" style="font-size:15px;letter-spacing:.14em;color:${vcol}">${verdict}</span><span style="font-size:16px;color:#c9cbd1">${note}</span>
+      </div></div>`;
+  };
+  art.innerHTML = `${bgPost()}
+    <div style="position:absolute;left:0;right:0;top:64px;text-align:center;z-index:2">
+      <div class="serif" style="font-size:68px;line-height:1.02">Sometimes the answer is<br><span class="gold">“the models don’t agree.”</span></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:296px;display:flex;justify-content:center;gap:40px;z-index:1">
+      ${card('TSLA', 'Tesla', 11, 'SIGNAL', '#3ecf8e', 'Strong agreement. Worth a look.')}
+      ${card('NVDA', 'NVIDIA', 6, 'DIVERGENCE', '#e8c47c', 'A coin flip. Flagged, not hidden.')}
+    </div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '170px'; cv.style.opacity = '.55'; terrain(cv, T_OPT);
 }
 if (type === 'banner') {
   art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)"></canvas><div class="grain"></div>
