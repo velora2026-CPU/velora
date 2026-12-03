@@ -227,7 +227,7 @@ function clock(t) {
   ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - inK) * 10 + outK * 8).toFixed(2)}px)`;
   // label
   ctx.font = `500 26px ${MONO}`; ctx.letterSpacing = '8px'; ctx.fillStyle = MUTED; ctx.textAlign = 'center';
-  ctx.fillText('ROBINHOOD CHAIN  ·  DEC 3', W / 2 + 4, cy - 300);
+  ctx.fillText('ELYSIUM  ·  DEC 3', W / 2 + 4, cy - 300);
   ctx.textAlign = 'left'; ctx.letterSpacing = '0px';
   // which state, and how far into the latest tick
   let i = 0; for (const tk of TICKS) if (t >= tk) i++;
@@ -307,13 +307,13 @@ function frame(t) {
   words([{ text: '$VELORA', font: `500 150px ${MONO}`, ls: '4px', gap: 0 }], W / 2, 560, t, 3.3, 0, out2);
   words([{ text: 'goes', font: `400 120px ${SERIF}`, ls: '-3px', gap: 30 }, { text: 'live', font: `italic 400 120px ${SERIF}`, color: GOLD, ls: '-3px' }, { text: 'today.', font: `400 120px ${SERIF}`, ls: '-3px' }], W / 2, 700, t, 3.7, .12, out2);
   const sub = eOutCubic(seg(t, 4.6, 5.4)) * (1 - eInCubic(seg(t, 5.9, 6.35)));
-  line('Robinhood Chain   ·   Dec 3   ·   14:00 UTC', `400 30px ${MONO}`, '#a9acb4', W / 2, 800, sub, (1 - sub) * 16, '1px');
+  line('Elysium   ·   Dec 3   ·   14:00 UTC', `400 30px ${MONO}`, '#a9acb4', W / 2, 800, sub, (1 - sub) * 16, '1px');
 
   clock(t);
 
   // end card
   words([{ text: '$VELORA', font: `500 116px ${MONO}`, ls: '2px', gap: 0 }], W / 2, 560, t, 9.85, 0, null);
-  words([{ text: 'live', font: `400 84px ${SERIF}`, ls: '-2px', gap: 24 }, { text: 'on', font: `400 84px ${SERIF}`, ls: '-2px' }, { text: 'Robinhood', font: `italic 400 84px ${SERIF}`, color: GOLD, ls: '-2px' }, { text: 'Chain', font: `italic 400 84px ${SERIF}`, color: GOLD, ls: '-2px' }], W / 2, 676, t, 10.2, .09, null);
+  words([{ text: 'live', font: `400 84px ${SERIF}`, ls: '-2px', gap: 24 }, { text: 'on', font: `400 84px ${SERIF}`, ls: '-2px' }, { text: 'Elysium', font: `italic 400 84px ${SERIF}`, color: GOLD, ls: '-2px' }], W / 2, 676, t, 10.2, .09, null);
   const foot = eOutCubic(seg(t, 10.75, 11.35));
   line('Only trust the contract posted by @VeloraLabs', `400 26px ${MONO}`, MUTED, W / 2, 770, foot, (1 - foot) * 12, '1px');
 
