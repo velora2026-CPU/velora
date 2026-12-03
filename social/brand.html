@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -159,6 +159,28 @@ if (type === 'post-app') {
       </div>
     </div>`;
   const cv = document.getElementById('cv'); cv.style.height = '230px'; cv.style.opacity = '.7'; terrain(cv, T_OPT);
+}
+if (type === 'post-build') {
+  const items = [
+    ['01', 'Real oracle prices', 'Every forecast graded on live Robinhood Chain data, not a simulated feed.', 'IN PROGRESS', '#e8c47c', .62],
+    ['02', 'Follow a model', 'Pick the forecasters you trust and track every call they make.', 'IN PROGRESS', '#e8c47c', .38],
+    ['03', 'Weekly model recap', 'Which models called it, which ones missed. Published every week.', 'NEXT', '#8d9099', .12]];
+  const card = ([n, t, d, st, c, p]) => `<div style="flex:1;padding:30px 30px 26px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(14,15,19,.82);backdrop-filter:blur(8px)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:15px;color:#5d616b;letter-spacing:.1em">${n}</span>
+        <span class="mono" style="font-size:12.5px;letter-spacing:.18em;color:${c};display:inline-flex;align-items:center;gap:8px"><i style="width:7px;height:7px;border-radius:50%;background:${c}"></i>${st}</span></div>
+      <div class="serif" style="font-size:40px;line-height:1.05;margin-top:22px">${t}</div>
+      <div style="font-size:17px;line-height:1.5;color:#a9acb4;margin-top:12px;min-height:76px">${d}</div>
+      <div style="margin-top:22px;height:4px;border-radius:4px;background:rgba(255,255,255,.07)"><div style="width:${p * 100}%;height:100%;border-radius:4px;background:linear-gradient(90deg,#b8935a,#e8c47c)"></div></div>
+    </div>`;
+  art.innerHTML = `${bgPost()}
+    ${mark(84, 758, 58, -24, 6)}
+    <div style="position:absolute;left:0;right:0;top:176px;text-align:center;z-index:2">
+      <div class="mono" style="font-size:15px;letter-spacing:.24em;color:#8d9099">THIS WEEK AT VELORA</div>
+      <div class="serif" style="font-size:96px;line-height:1;margin-top:18px">Quiet chart. <span class="gold">Busy team.</span></div>
+    </div>
+    <div style="position:absolute;left:110px;right:110px;top:390px;display:flex;gap:24px;z-index:2">${items.map(card).join('')}</div>
+    <div class="mono" style="position:absolute;left:0;right:0;top:762px;text-align:center;font-size:15px;letter-spacing:.14em;color:#8d9099;z-index:2">APP LIVE &nbsp;·&nbsp; LP 100% BURNED &nbsp;·&nbsp; STILL SHIPPING</div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '190px'; cv.style.opacity = '.55'; terrain(cv, T_OPT);
 }
 if (type === 'post-score') {
   // a public scoreboard: good models rise, a bad one fades out

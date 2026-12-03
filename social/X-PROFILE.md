@@ -218,3 +218,20 @@ CA: 0xd147d120db8ff5b357b81fd7380dff488ed717f7
 
 day one is always noisy. we're here for what comes after
 ```
+
+## Builder update: quiet chart, busy team
+Gambar: `post-build.png`
+
+```
+quiet chart, busy team
+
+while the chart does chart things, here's what we're actually working on this week:
+
+hooking the app up to real oracle prices so every forecast gets graded on live data
+opening up the leaderboard so you can follow individual models
+a weekly recap of which models called it and which ones missed
+
+velora was never meant to be a one day thing. the app is live, LP is burned, and we're shipping
+
+veloralabs.network
+```
