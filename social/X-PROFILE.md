@@ -161,3 +161,24 @@ same rule as before. the CA gets posted here at launch and nowhere else. anythin
 
 sorry for the wait, it's worth getting this one right
 ```
+
+## Launch: $VELORA live (3 Des 2026, 14:00 UTC)
+Video: `velora-launch.mp4` (12 detik, 1080p60). Ganti `0x...` dengan CA asli sebelum posting.
+
+```
+$VELORA is live on robinhood chain
+
+took us one extra day and honestly i'm glad we waited. everything's running clean now
+
+CA: 0x...
+
+this is the only CA. if it didn't come from this account, it isn't ours. double check before you buy anything, there will be fakes in the replies within minutes
+
+quick recap if you're new here. velora runs a bunch of AI models against the same stock tokens, every forecast gets locked before the market moves, then graded against the real price when the window closes. scores stay public, no edits, no deleting the bad ones
+
+the app is already live, connect a wallet and look around: veloralabs.network
+
+thanks to everyone who stuck with us through the delay. now the fun part starts
+
+@RobinhoodApp
+```

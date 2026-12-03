@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Velora launch</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0}
+html,body{background:#07080b;overflow:hidden}
+canvas{display:block;width:100vw;height:auto}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* =====================================================================
+   Velora — 12 second launch clip. Everything is a pure function of time:
+   render(t) draws the frame at t seconds, so frames can be captured one
+   by one at a perfect 60 fps. Open with ?play to preview in real time.
+   ===================================================================== */
+const W = 1920, H = 1080, DUR = 12;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+/* ---------- helpers ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOutCubic = k => 1 - Math.pow(1 - k, 3);
+const eOutQuint = k => 1 - Math.pow(1 - k, 5);
+const eOutExpo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const eInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eInCubic = k => k * k * k;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const SERIF = 'Newsreader, Georgia, serif', SANS = 'Inter, Arial, sans-serif', MONO = '"JetBrains Mono", monospace';
+const INK = '#ededea', MUTED = '#8d9099', GOLD = '#e8c47c', LINE = 'rgba(255,255,255,.08)';
+
+/* ---------- static layers (built once) ---------- */
+const grain = document.createElement('canvas'); grain.width = 512; grain.height = 512;
+{ const g = grain.getContext('2d'), im = g.createImageData(512, 512), r = rng(7);
+  for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); }
+
+const terr = document.createElement('canvas'); terr.width = W; terr.height = 470;
+const tctx = terr.getContext('2d');
+
+/* price history for the chart scene */
+const CANDLES = (() => { const r = rng(42), out = []; let p = 100;
+  for (let i = 0; i < 56; i++) { const o = p, d = (r() - .46) * 6.5, c = o + d, h = Math.max(o, c) + r() * 3, l = Math.min(o, c) - r() * 3; out.push({ o, c, h, l }); p = c; }
+  return out; })();
+
+/* ---------- background ---------- */
+function background(t) {
+  ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, W, H);
+  const sp = ctx.createRadialGradient(W / 2, -140, 0, W / 2, -140, 1100);
+  sp.addColorStop(0, 'rgba(255,248,232,.12)'); sp.addColorStop(1, 'rgba(255,248,232,0)');
+  ctx.fillStyle = sp; ctx.fillRect(0, 0, W, H);
+  // faint grid that fades out from the top centre, drifting very slowly
+  const off = (t * 6) % 64;
+  ctx.save(); ctx.lineWidth = 1;
+  for (let x = -64 + off; x < W + 64; x += 64) for (let y = 0; y < 640; y += 64) {
+    const d = Math.hypot((x - W / 2) / 900, (y - 120) / 520), a = .045 * clamp(1 - d);
+    if (a <= 0) continue; ctx.strokeStyle = `rgba(255,255,255,${a})`;
+    ctx.beginPath(); ctx.moveTo(x + .5, y); ctx.lineTo(x + .5, y + 64); ctx.moveTo(x, y + .5); ctx.lineTo(x + 64, y + .5); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- 3D bar terrain ---------- */
+function terrain(t, alpha, lift) {
+  if (alpha <= 0) return;
+  const w = W, hgt = terr.height; tctx.clearRect(0, 0, w, hgt);
+  const COLS = 84, ROWS = 26, span = 46, cell = span * 2 / COLS, fz = w * .55, camH = 9, hor = hgt * .06, zc = 10, amp = 4.6;
+  const P = (px, py, pz) => [w / 2 + px * fz / (pz + zc) / 1.6, hor + (camH - py) * fz / (pz + zc) / 1.6];
+  for (let r = ROWS - 1; r >= 0; r--) for (let k = COLS - 1; k >= 0; k--) {
+    const c = k % 2 ? (COLS / 2 + ((k - 1) >> 1)) : (COLS / 2 - 1 - (k >> 1));
+    const x = -span + c * cell + cell, z = r * cell;
+    const n = (Math.sin(x * .18 + t * .9) + Math.sin(z * .25 - t * .7) + Math.sin((x + z) * .1 + t * .5)) / 3, hn = (n + 1) / 2;
+    const hh = .3 + hn * amp * lift, bw = cell * .44;
+    const [ax, ay] = P(x - bw, hh, z - bw), [bx] = P(x + bw, hh, z - bw), [, dy] = P(x - bw, 0, z - bw), [ex, ey] = P(x - bw, hh, z + bw), [gx, gy] = P(x + bw, hh, z + bw);
+    if (bx < -20 || ax > w + 20) continue;
+    const fade = 1 - r / ROWS * .85, col = [58 + 120 * hn, 61 + 114 * hn, 72 + 96 * hn].map(v => v | 0);
+    const s0 = x < 0 ? P(x + bw, hh, z + bw) : P(x - bw, hh, z + bw), s1 = x < 0 ? P(x + bw, 0, z + bw) : P(x - bw, 0, z + bw), sx = x < 0 ? bx : ax;
+    tctx.fillStyle = `rgba(${col.map(v => v * .4 | 0)},${fade})`; tctx.beginPath(); tctx.moveTo(sx, ay); tctx.lineTo(s0[0], s0[1]); tctx.lineTo(s1[0], s1[1]); tctx.lineTo(sx, dy); tctx.fill();
+    tctx.fillStyle = `rgba(${col.map(v => v * .62 | 0)},${fade})`; tctx.fillRect(ax, ay, bx - ax, dy - ay);
+    tctx.fillStyle = `rgba(${col},${fade})`; tctx.beginPath(); tctx.moveTo(ax, ay); tctx.lineTo(bx, ay); tctx.lineTo(gx, gy); tctx.lineTo(ex, ey); tctx.fill();
+  }
+  // soft top fade so the terrain melts into the background
+  tctx.globalCompositeOperation = 'destination-in';
+  const m = tctx.createLinearGradient(0, 0, 0, hgt); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.32, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+  tctx.fillStyle = m; tctx.fillRect(0, 0, w, hgt); tctx.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(terr, 0, H - hgt + 70 + (1 - lift) * 120); ctx.restore();
+}
+
+/* ---------- extruded chrome V ---------- */
+const GLYPH = [[3, 7], [15.4, 7], [24, 31.2], [32.6, 7], [45, 7], [30.2, 42.5], [17.8, 42.5]];
+function mark(cx, cy, size, rotY, rotX, alpha, sheen) {
+  if (alpha <= 0) return;
+  const s = size / 48, L = 20, depth = size * .2, f = 1500, cyG = 24.75;
+  const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
+  const layers = [];
+  for (let i = 0; i < L; i++) {
+    const zl = (i / (L - 1) - .5) * depth; let zsum = 0;
+    const pts = GLYPH.map(([px, py]) => {
+      const x = (px - 24) * s, y = (py - cyG) * s;
+      const X = x * cY + zl * sY, Z = -x * sY + zl * cY;
+      const Y = y * cX - Z * sX, Z2 = y * sX + Z * cX; zsum += Z2;
+      const p = f / (f + Z2); return [cx + X * p, cy + Y * p];
+    });
+    layers.push({ i, pts, z: zsum / GLYPH.length });
+  }
+  layers.sort((a, b) => b.z - a.z);
+  ctx.save(); ctx.globalAlpha = alpha;
+  // glow and floor reflection
+  const gl = ctx.createRadialGradient(cx, cy + size * .62, 0, cx, cy + size * .62, size * .9);
+  gl.addColorStop(0, 'rgba(210,214,230,.28)'); gl.addColorStop(1, 'rgba(210,214,230,0)');
+  ctx.fillStyle = gl; ctx.fillRect(cx - size, cy, size * 2, size * 1.4);
+  for (const ly of layers) {
+    const face = ly.i === 0 || ly.i === L - 1;
+    const xs = ly.pts.map(p => p[0]), ys = ly.pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let g;
+    if (face) {
+      const sh = sheen % 1.6 - .3; g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(clamp(sh - .18, 0, 1), '#dfe2ec'); g.addColorStop(clamp(sh, 0, 1), '#7a8096');
+      g.addColorStop(clamp(sh + .08, 0, 1), '#fbfbfd'); g.addColorStop(clamp(sh + .3, 0, 1), '#9aa0b4'); g.addColorStop(1, '#eceef5');
+    } else { g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#9aa0ba'); g.addColorStop(.5, '#4a5068'); g.addColorStop(1, '#22263a'); }
+    ctx.fillStyle = g; ctx.beginPath(); ly.pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- text ---------- */
+// draw a run of words that reveal one by one (rise + unblur + fade)
+function words(list, cx, y, t, start, stagger, out) {
+  ctx.save(); ctx.textBaseline = 'alphabetic';
+  let total = 0; const gap = list[0].gap ?? 30;
+  list.forEach(w => { ctx.font = w.font; ctx.letterSpacing = w.ls || '0px'; w.wd = ctx.measureText(w.text).width; total += w.wd; });
+  total += gap * (list.length - 1);
+  let x = cx - total / 2;
+  list.forEach((w, i) => {
+    const k = eOutQuint(seg(t, start + i * stagger, start + i * stagger + 1.0));
+    const o = out ? eInCubic(seg(t, out[0] + i * .04, out[1] + i * .04)) : 0;
+    const a = k * (1 - o); if (a > .001) {
+      ctx.globalAlpha = a; ctx.filter = `blur(${((1 - k) * 14 + o * 10).toFixed(2)}px)`;
+      ctx.font = w.font; ctx.letterSpacing = w.ls || '0px'; ctx.fillStyle = w.color || INK;
+      ctx.fillText(w.text, x, y + (1 - k) * 46 - o * 30);
+    }
+    x += w.wd + gap;
+  });
+  ctx.restore();
+}
+function line(text, font, color, cx, y, a, dy = 0, ls = '0px') {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.font = font; ctx.letterSpacing = ls; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(text, cx, y + dy); ctx.restore();
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* ---------- chart scene ---------- */
+function chart(t) {
+  const inK = eOutQuint(seg(t, 6.55, 7.35)), outK = eInCubic(seg(t, 9.05, 9.55));
+  const a = inK * (1 - outK); if (a <= 0) return;
+  const cw = 1180, ch = 560, x0 = (W - cw) / 2, y0 = 300 + (1 - inK) * 60 - outK * 40;
+  ctx.save(); ctx.globalAlpha = a;
+  // card
+  ctx.fillStyle = 'rgba(16,17,22,.86)'; rrect(x0, y0, cw, ch, 22); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // header
+  ctx.font = `500 24px ${MONO}`; ctx.fillStyle = INK; ctx.letterSpacing = '2px'; ctx.fillText('NVDA', x0 + 40, y0 + 58);
+  ctx.font = `400 20px ${MONO}`; ctx.fillStyle = MUTED; ctx.fillText('1W FORECAST  ·  14 MODELS', x0 + 128, y0 + 58);
+  ctx.letterSpacing = '0px';
+  // plot area
+  const px = x0 + 40, py = y0 + 100, pw = cw - 80, ph = ch - 150;
+  ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const yy = py + ph * i / 4 + .5; ctx.beginPath(); ctx.moveTo(px, yy); ctx.lineTo(px + pw, yy); ctx.stroke(); }
+  const cl = Math.min(...CANDLES.map(c => c.l)), chh = Math.max(...CANDLES.map(c => c.h)), rg = chh - cl, lo = cl - rg * .38, hi = chh + rg * .12;
+  const Y = v => py + ph - (v - lo) / (hi - lo) * ph, histW = pw * .66, step = histW / CANDLES.length;
+  const shown = eInOut(seg(t, 6.75, 8.0)) * CANDLES.length;
+  CANDLES.forEach((c, i) => {
+    const k = clamp(shown - i); if (k <= 0) return;
+    const cx = px + step * (i + .5), up = c.c >= c.o, col = up ? '#3ecf8e' : '#f0616d';
+    ctx.globalAlpha = a * k; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, Y(c.h)); ctx.lineTo(cx, Y(c.l)); ctx.stroke();
+    const top = Y(Math.max(c.o, c.c)), bh = Math.max(2, Math.abs(Y(c.o) - Y(c.c)));
+    ctx.fillRect(cx - step * .32, top + (1 - k) * bh * .5, step * .64, bh * k);
+  });
+  ctx.globalAlpha = a;
+  // forecast cone
+  const last = CANDLES[CANDLES.length - 1], lx = px + histW, ly = Y(last.c);
+  const cone = eOutCubic(seg(t, 7.95, 8.75)), cx1 = lx + (pw - histW) * cone;
+  if (cone > 0) {
+    const up = rg * .3 * cone, dn = rg * .22 * cone, mid = rg * .1 * cone;
+    const g = ctx.createLinearGradient(lx, 0, px + pw, 0); g.addColorStop(0, 'rgba(232,196,124,.30)'); g.addColorStop(1, 'rgba(232,196,124,.10)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(cx1, Y(last.c + up)); ctx.lineTo(cx1, Y(last.c - dn)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(232,196,124,.65)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(cx1, Y(last.c + up)); ctx.moveTo(lx, ly); ctx.lineTo(cx1, Y(last.c - dn)); ctx.stroke();
+    ctx.setLineDash([8, 8]); ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(cx1, Y(last.c + mid)); ctx.stroke(); ctx.setLineDash([]);
+    // range labels
+    const lk = seg(t, 8.45, 8.8);
+    if (lk > 0) { ctx.globalAlpha = a * lk; ctx.font = `400 19px ${MONO}`; ctx.fillStyle = GOLD; ctx.textAlign = 'right';
+      ctx.fillText('80% RANGE', px + pw - 8, Y(last.c - rg * .22) + 34); ctx.textAlign = 'left'; ctx.globalAlpha = a; }
+  }
+  // the outcome lands inside the range and gets graded
+  const hit = seg(t, 8.55, 8.95);
+  if (hit > 0) {
+    const hx = px + pw - 6, hy = Y(last.c + rg * .14), e = eOutExpo(hit);
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(hx, hy, 9 * e, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(237,237,234,${(1 - hit) * .9})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hx, hy, 9 + hit * 46, 0, Math.PI * 2); ctx.stroke();
+    const bk = eOutQuint(seg(t, 8.65, 9.05));
+    ctx.globalAlpha = a * bk; const bw = 252, bx = hx - bw - 26, by = hy - 74 - (1 - bk) * 16;
+    ctx.fillStyle = 'rgba(10,11,14,.92)'; rrect(bx, by, bw, 56, 12); ctx.fill(); ctx.strokeStyle = 'rgba(62,207,142,.5)'; ctx.stroke();
+    ctx.font = `500 21px ${MONO}`; ctx.fillStyle = '#3ecf8e'; ctx.fillText('HIT', bx + 20, by + 36);
+    ctx.fillStyle = INK; ctx.fillText('score +0.82', bx + 78, by + 36);
+  }
+  ctx.restore();
+}
+
+/* ---------- countdown clock scene ---------- */
+const STATES = ['13:59:56', '13:59:57', '13:59:58', '13:59:59', '14:00:00'];
+const TICKS = [6.95, 7.5, 8.05, 8.6];
+const mixC = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+function clock(t) {
+  const inK = eOutQuint(seg(t, 6.45, 7.15)), outK = eInCubic(seg(t, 9.05, 9.55));
+  const a = inK * (1 - outK); if (a <= 0) return;
+  const cy = 600 + (1 - inK) * 50 - outK * 40;
+  ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - inK) * 10 + outK * 8).toFixed(2)}px)`;
+  // label
+  ctx.font = `500 26px ${MONO}`; ctx.letterSpacing = '8px'; ctx.fillStyle = MUTED; ctx.textAlign = 'center';
+  ctx.fillText('ROBINHOOD CHAIN  ·  DEC 3', W / 2 + 4, cy - 300);
+  ctx.textAlign = 'left'; ctx.letterSpacing = '0px';
+  // which state, and how far into the latest tick
+  let i = 0; for (const tk of TICKS) if (t >= tk) i++;
+  const k = i ? eOutCubic(seg(t, TICKS[i - 1], TICKS[i - 1] + .34)) : 1;
+  const prev = STATES[Math.max(0, i - 1)], cur = STATES[i];
+  const gold = eOutCubic(seg(t, 8.6, 8.95));
+  ctx.font = `500 230px ${MONO}`;
+  const cw = ctx.measureText('0').width, tot = cw * 8, utcGap = 40;
+  ctx.font = `500 46px ${MONO}`; const uw = ctx.measureText('UTC').width;
+  const x0 = W / 2 - (tot + utcGap + uw) / 2, rowH = 230;
+  // burst of light behind the digits at 14:00
+  const burst = seg(t, 8.6, 9.6);
+  if (burst > 0) {
+    const g = ctx.createRadialGradient(W / 2, cy - 80, 0, W / 2, cy - 80, 900);
+    g.addColorStop(0, `rgba(232,196,124,${.22 * Math.sin(Math.PI * Math.min(1, burst * 1.6 + .0)) * (1 - burst * .5)})`); g.addColorStop(1, 'rgba(232,196,124,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // digits roll like a split counter
+  ctx.save(); ctx.beginPath(); ctx.rect(x0 - 20, cy - 186, tot + 40, 214); ctx.clip();
+  ctx.font = `500 230px ${MONO}`;
+  for (let p = 0; p < 8; p++) {
+    const x = x0 + p * cw, n = cur[p], o = prev[p];
+    const colNew = mixC([237, 237, 234], [232, 196, 124], gold);
+    if (n === o || k >= 1) { ctx.globalAlpha = a; ctx.fillStyle = colNew; ctx.fillText(n, x, cy); continue; }
+    const d = rowH * .78;
+    ctx.globalAlpha = a * (1 - k); ctx.fillStyle = INK; ctx.fillText(o, x, cy - k * d);
+    ctx.globalAlpha = a * k; ctx.fillStyle = colNew; ctx.fillText(n, x, cy + (1 - k) * d);
+  }
+  ctx.restore();
+  ctx.globalAlpha = a; ctx.font = `500 46px ${MONO}`; ctx.fillStyle = MUTED; ctx.fillText('UTC', x0 + tot + utcGap, cy);
+  // underline that sweeps once per tick
+  const lineY = cy + 60;
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x0, lineY, tot + utcGap + uw, 2);
+  const prog = clamp((t - 6.95) / (8.6 - 6.95));
+  ctx.fillStyle = mixC([237, 237, 234], [232, 196, 124], gold); ctx.fillRect(x0, lineY, (tot + utcGap + uw) * eInOut(prog), 2);
+  // ring pulse and LIVE pill
+  const ring = seg(t, 8.6, 9.4);
+  if (ring > 0 && ring < 1) {
+    const e = eOutCubic(ring), pad = 30 + e * 90;
+    ctx.globalAlpha = a * Math.pow(1 - ring, 2) * .6; ctx.strokeStyle = GOLD; ctx.lineWidth = 2;
+    rrect(x0 - pad, cy - 200 - pad * .5, tot + utcGap + uw + pad * 2, 290 + pad, 28 + pad * .3); ctx.stroke();
+  }
+  const pk = eOutQuint(seg(t, 8.7, 9.15));
+  if (pk > 0) {
+    ctx.globalAlpha = a * pk; const pw = 190, ph = 60, px = W / 2 - pw / 2, py = lineY + 54 + (1 - pk) * 20;
+    ctx.fillStyle = 'rgba(62,207,142,.12)'; rrect(px, py, pw, ph, 30); ctx.fill();
+    ctx.strokeStyle = 'rgba(62,207,142,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+    const blink = .55 + .45 * Math.cos((t - 8.7) * 6);
+    ctx.fillStyle = `rgba(62,207,142,${blink})`; ctx.beginPath(); ctx.arc(px + 40, py + ph / 2, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `500 26px ${MONO}`; ctx.letterSpacing = '6px'; ctx.fillStyle = '#3ecf8e'; ctx.fillText('LIVE', px + 66, py + 40);
+  }
+  ctx.restore();
+}
+
+/* ---------- the frame ---------- */
+function frame(t) {
+  ctx.save(); ctx.globalAlpha = 1; ctx.filter = 'none';
+  background(t);
+
+  // terrain: rises in, dims for the text, surges at 14:00, settles for the ending
+  const tIn = eOutCubic(seg(t, .15, 2.4));
+  const dim = 1 - .3 * eInOut(seg(t, 3.0, 3.6)) - .3 * eInOut(seg(t, 6.3, 7.0)) + .5 * eInOut(seg(t, 8.55, 9.4));
+  const surge = eOutCubic(seg(t, 8.55, 9.5)) * (1 - .6 * eInOut(seg(t, 9.6, 11)));
+  terrain(t, tIn * .9 * clamp(dim), .25 + .75 * tIn + .3 * surge);
+
+  // V: spins in, glides up above the ticker, steps aside for the clock, returns for the end card
+  const spin = eOutExpo(seg(t, .25, 2.8)), up = eInOut(seg(t, 2.9, 3.7)), back = eInOut(seg(t, 9.4, 10.3));
+  const sway = Math.sin(t * 1.15) * .16;
+  const vy = lerp(lerp(450, 250, up), 300, back), vs = lerp(lerp(300, 150, up), 170, back);
+  const va = eOutCubic(seg(t, .2, 1.1)) * (1 - eInCubic(seg(t, 6.0, 6.5)) + eOutCubic(seg(t, 9.4, 10.1)));
+  const rotY = lerp(-Math.PI * 2.1, -.34, spin) + sway * spin;
+  mark(W / 2, vy, vs * lerp(.82, 1, spin), rotY, .1, clamp(va), t * .42 + .2);
+  line('VELORA  /  LAUNCH DAY', `500 22px ${MONO}`, MUTED, W / 2, 735, eOutCubic(seg(t, 1.5, 2.3)) * (1 - eInCubic(seg(t, 2.8, 3.3))), (1 - eOutCubic(seg(t, 1.5, 2.3))) * 14, '6px');
+
+  // ticker headline
+  const out2 = [5.9, 6.4];
+  words([{ text: '$VELORA', font: `500 150px ${MONO}`, ls: '4px', gap: 0 }], W / 2, 560, t, 3.3, 0, out2);
+  words([{ text: 'goes', font: `400 120px ${SERIF}`, ls: '-3px', gap: 30 }, { text: 'live', font: `italic 400 120px ${SERIF}`, color: GOLD, ls: '-3px' }, { text: 'today.', font: `400 120px ${SERIF}`, ls: '-3px' }], W / 2, 700, t, 3.7, .12, out2);
+  const sub = eOutCubic(seg(t, 4.6, 5.4)) * (1 - eInCubic(seg(t, 5.9, 6.35)));
+  line('Robinhood Chain   ·   Dec 3   ·   14:00 UTC', `400 30px ${MONO}`, '#a9acb4', W / 2, 800, sub, (1 - sub) * 16, '1px');
+
+  clock(t);
+
+  // end card
+  words([{ text: '$VELORA', font: `500 116px ${MONO}`, ls: '2px', gap: 0 }], W / 2, 560, t, 9.85, 0, null);
+  words([{ text: 'live', font: `400 84px ${SERIF}`, ls: '-2px', gap: 24 }, { text: 'on', font: `400 84px ${SERIF}`, ls: '-2px' }, { text: 'Robinhood', font: `italic 400 84px ${SERIF}`, color: GOLD, ls: '-2px' }, { text: 'Chain', font: `italic 400 84px ${SERIF}`, color: GOLD, ls: '-2px' }], W / 2, 676, t, 10.2, .09, null);
+  const foot = eOutCubic(seg(t, 10.75, 11.35));
+  line('Only trust the contract posted by @VeloraLabs', `400 26px ${MONO}`, MUTED, W / 2, 770, foot, (1 - foot) * 12, '1px');
+
+  // vignette + grain
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * 1.05);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = .045; ctx.globalCompositeOperation = 'overlay';
+  for (let x = 0; x < W; x += 512) for (let y = 0; y < H; y += 512) ctx.drawImage(grain, x, y);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // fade from and to black, so the clip loops cleanly on X
+  const fade = 1 - eOutCubic(seg(t, 0, .5)) + eInCubic(seg(t, 11.55, 12));
+  if (fade > 0) { ctx.globalAlpha = clamp(fade); ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+}
+
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const actx = acc.getContext('2d');
+function render(t) {
+  const N = 4, shutter = .5 / 60;
+  for (let i = 0; i < N; i++) {
+    frame(Math.min(DUR, t + (i / N - .5) * shutter + shutter / 2));
+    actx.globalAlpha = 1 / (i + 1); actx.drawImage(cv, 0, 0);
+  }
+  ctx.save(); ctx.globalAlpha = 1; ctx.drawImage(acc, 0, 0); ctx.restore();
+}
+window.render = render; window.DUR = DUR;
+window.ready = (async () => {
+  await Promise.all([`400 136px Newsreader`, `italic 400 136px Newsreader`, `400 36px Inter`, `500 116px "JetBrains Mono"`, `400 26px "JetBrains Mono"`, `500 230px "JetBrains Mono"`, `500 150px "JetBrains Mono"`, `400 120px Newsreader`, `italic 400 120px Newsreader`].map(f => document.fonts.load(f)));
+  await document.fonts.ready; render(0); return true;
+})();
+if (location.search.includes('play')) window.ready.then(() => { const s = performance.now(); (function loop(n) { frame(((n - s) / 1000) % DUR); requestAnimationFrame(loop); })(s); });
+</script>
+</body>
+</html>
