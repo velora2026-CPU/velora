@@ -8,15 +8,15 @@ window.VELORA_CONFIG = {
   x: "https://x.com/VeloraLabs",
   github: "https://github.com/velora2026-CPU/velora",
 
-  // Status token. $VELORA launch 3 Des 2026 di Robinhood Chain.
-  // Contract address di bawah tampil di landing, halaman $VELORA, dan docs.
+  // Status token. Selama launched=false, TIDAK ADA contract address yang ditampilkan.
+  // Isi contractAddress + set launched:true saat CA di Elysium sudah resmi.
   token: {
     symbol: "VELORA",
-    chain: "Robinhood Chain", // network the token is live on
-    launched: true,
-    contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-    buyUrl: "https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-    explorerUrl: "https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-    lpBurnTx: "https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996"   // bukti LP 100% burn
+    chain: "Elysium", // network the token launches on
+    launched: false,
+    contractAddress: "",
+    buyUrl: "",
+    explorerUrl: "",
+    lpBurnTx: ""
   }
 };

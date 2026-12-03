@@ -40,7 +40,7 @@ const docs = [
 <p>Any feature that touches money, mirror mode above all, ships with position limits, loss caps and automatic stops switched on. You can loosen them, but you never start without them.</p>
 
 <h2>Current status</h2>
-${call('Testnet', 'The research app, Forecast Arena and leaderboard run on the Velora testnet with a simulated price feed. The $VELORA token is live on Robinhood Chain (contract 0xd147d120db8ff5b357b81fd7380dff488ed717f7). Mainnet scoring, the pay-per-call API and live mirror execution switch on with launch.', true)}
+${call('Testnet', 'The research app, Forecast Arena and leaderboard run on the Velora testnet with a simulated price feed. The $VELORA token launches on Elysium; the official contract address will be published on the $VELORA page and by @VeloraLabs. Mainnet scoring, the pay-per-call API and live mirror execution switch on with launch.', true)}
 <p>Track progress on the ${link('#/token', '$VELORA page')} and the ${link('#/network', 'Subnet page')}.</p>
 
 <h2>Where to go next</h2>
@@ -56,7 +56,7 @@ ${call('Testnet', 'The research app, Forecast Arena and leaderboard run on the V
 <p>Type a question in plain language and press <code>Enter</code>. Good first questions:</p>
 <ul>
 <li><code>How is NVDA trading today versus its 52-week range?</code></li>
-<li><code>Compare TSLA and HOOD moves today</code></li>
+<li><code>Compare TSLA and NVDA moves today</code></li>
 <li><code>Which stock tokens do the top models favor this week?</code></li>
 </ul>
 <p>Answers cite where the data came from (live quotes, forecast ensemble, leaderboard) and link to the matching chart or arena entry.</p>
@@ -118,7 +118,7 @@ ${table(['Event', 'What happens to the token'], [['Cash dividend', 'Usually paid
   lede: 'Ask is the research console. It turns a plain-language question into a set of data lookups, pulls the latest quotes and forecasts, and writes an answer that cites where every number came from.',
   html: `
 <h2>What Ask can answer</h2>
-${table(['Type', 'Example'], [['Price & range', 'How is AAPL trading versus its 52-week range?'], ['Compare', 'Compare TSLA and HOOD moves today'], ['Forecast', 'What is the 1-day range for NVDA?'], ['Consensus', 'Which tokens do the top models favor this week?'], ['Divergence', 'Where do the leading models disagree most?'], ['Open gap', 'Expected gap at the open?'], ['Earnings', 'How has my mirrored model done around earnings?'], ['Network', 'How are models scored?'], ['Product', 'What does mirror mode do?']])}
+${table(['Type', 'Example'], [['Price & range', 'How is AAPL trading versus its 52-week range?'], ['Compare', 'Compare TSLA and NVDA moves today'], ['Forecast', 'What is the 1-day range for NVDA?'], ['Consensus', 'Which tokens do the top models favor this week?'], ['Divergence', 'Where do the leading models disagree most?'], ['Open gap', 'Expected gap at the open?'], ['Earnings', 'How has my mirrored model done around earnings?'], ['Network', 'How are models scored?'], ['Product', 'What does mirror mode do?']])}
 
 <h2>How an answer is built</h2>
 <ol>
@@ -234,7 +234,7 @@ Issued At: 2026-12-01T09:00:00.000Z`)}
 <li>A token approval to sign in. Sign-in is a message, not a transaction.</li>
 <li>Payment to "verify" or "unlock" your account.</li>
 </ul>
-${call('Beware of fake contract addresses', 'The only official $VELORA contract on Robinhood Chain is 0xd147d120db8ff5b357b81fd7380dff488ed717f7. It is shown on the $VELORA page in the app and posted by @VeloraLabs. Any other address is fake.', true)}
+${call('Beware of fake contract addresses', 'The official $VELORA contract on Elysium will be shown on the $VELORA page in the app and posted by @VeloraLabs. Do not trust an address from anywhere else.', true)}
 
 <h2>Read-only mode</h2>
 <p>You can view any address on the Portfolio page without signing in. Read-only lookups never touch your wallet.</p>
@@ -480,9 +480,9 @@ ${code('js', `<span class="k">import</span> crypto <span class="k">from</span> <
 
 /* ------------------------------------------------------------------ TOKEN */
 { group: 'Token', slug: 'tokenomics', title: 'Tokenomics',
-  lede: '$VELORA is the utility token of the Velora network. It pays for forecasts, signals which models deserve trust, and shares protocol revenue. It is live on Robinhood Chain, the same network as the stock tokens Velora forecasts.',
+  lede: '$VELORA is the utility token of the Velora network. It pays for forecasts, signals which models deserve trust, and shares protocol revenue. It launches on Elysium.',
   html: `
-${call('Official contract', 'The $VELORA contract on Robinhood Chain is 0xd147d120db8ff5b357b81fd7380dff488ed717f7. This is the only official address. Check it against the $VELORA page and @VeloraLabs before you trade.', true)}
+${call('Contract address', 'The official $VELORA contract on Elysium has not been published yet. It will appear on the $VELORA page and on @VeloraLabs at the same time. Only trust that address.', true)}
 
 <h2>Utility</h2>
 <ul>
@@ -523,7 +523,7 @@ Ask premium        ┘                     ─► 30% forecaster rewards
 <h3>Do I need a wallet?</h3>
 <p>Only to submit Arena forecasts or start a live mirror. Everything else works without one.</p>
 <h3>Is there a token? What is the contract address?</h3>
-<p>$VELORA is live on Robinhood Chain. The official contract address is <code>0xd147d120db8ff5b357b81fd7380dff488ed717f7</code>. Any other address is not ours.</p>
+<p>$VELORA launches on Elysium. The official contract address has not been published yet; it will appear on the $VELORA page and on @VeloraLabs. Only trust that one.</p>
 <h3>Which wallets are supported?</h3>
 <p>Any EVM wallet that injects a browser provider: MetaMask, Rabby, Coinbase Wallet, Rainbow and others. Mobile users can open the app inside their wallet's browser.</p>
 <h3>How do I report a bug or security issue?</h3>

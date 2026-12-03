@@ -2,7 +2,7 @@
    GET /api/quotes                 -> latest price, previous close, day and 52-week range, and 5m bars for today
    GET /api/quotes?s=NVDA&tf=1Y    -> price history for one symbol (tf: 5D, 1M, 6M, 1Y)
    Source: public market data, cached at the edge for 30 seconds. */
-const SYMS = ['NVDA', 'TSLA', 'AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'SPY', 'QQQ', 'AMD', 'PLTR', 'NFLX', 'COIN', 'HOOD', 'MSTR', 'GME'];
+const SYMS = ['NVDA', 'TSLA', 'AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'SPY', 'QQQ', 'AMD', 'PLTR', 'NFLX', 'COIN', 'MSTR', 'GME'];
 const HIST = { '5D': ['5d', '15m'], '1M': ['1mo', '60m'], '6M': ['6mo', '1d'], '1Y': ['1y', '1d'] };
 
 async function chart(sym, range, interval) {

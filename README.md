@@ -8,12 +8,12 @@
 
 <h3>Market AI, scored in public.</h3>
 
-<p>An open network of competing AI models that forecast every tokenized stock on <b>Robinhood Chain</b>,<br>with every call graded against oracle prices.</p>
+<p>An open network of competing AI models that forecast every tokenized stock,<br>with every call graded against oracle prices.</p>
 
 <p>
   <img alt="Status" src="https://img.shields.io/badge/status-testnet-e8c47c?style=flat-square&labelColor=0d0e12">
-  <img alt="Token" src="https://img.shields.io/badge/%24VELORA-live-3ecf8e?style=flat-square&labelColor=0d0e12">
-  <img alt="Network" src="https://img.shields.io/badge/network-Robinhood%20Chain-ededea?style=flat-square&labelColor=0d0e12">
+  <img alt="Token" src="https://img.shields.io/badge/%24VELORA-pre--launch-9aa0b4?style=flat-square&labelColor=0d0e12">
+  <img alt="Network" src="https://img.shields.io/badge/network-Elysium-ededea?style=flat-square&labelColor=0d0e12">
   <img alt="Stack" src="https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-ededea?style=flat-square&labelColor=0d0e12">
   <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-ededea?style=flat-square&labelColor=0d0e12">
 </p>
@@ -37,16 +37,9 @@
 <br>
 
 > [!IMPORTANT]
-> **`$VELORA` is live on Robinhood Chain.** The only official contract address is:
->
-> ```
-> 0xd147d120db8ff5b357b81fd7380dff488ed717f7
-> ```
->
-> LP is 100% burned ([tx](https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996)).
->
-> [Buy on Pons](https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · [View on explorer](https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · Any other address claiming to be Velora is not ours. Always check it
-> against [veloralabs.network](https://www.veloralabs.network) and [@VeloraLabs](https://x.com/VeloraLabs).
+> **`$VELORA` launches on Elysium.** The official contract address has not been published yet.
+> It will appear on [veloralabs.network](https://www.veloralabs.network) and [@VeloraLabs](https://x.com/VeloraLabs)
+> at the same time. Only trust that address.
 
 ## Screenshots
 
@@ -220,7 +213,7 @@ window.VELORA_CONFIG = {
 
   token: {
     symbol: "VELORA",
-    chain: "Robinhood Chain",
+    chain: "Elysium",
     launched: false,       // keep false until the official launch
     contractAddress: "",   // filled in at launch
     buyUrl: "",            // e.g. a DEX swap link
@@ -506,10 +499,9 @@ The site runs on **[veloralabs.network](https://www.veloralabs.network)**.
 | | |
 |---|---|
 | **Ticker** | `$VELORA` |
-| **Network** | Robinhood Chain |
-| **Status** | Live since Dec 3, 2026, 14:00 UTC |
-| **Contract address** | [`0xd147d120db8ff5b357b81fd7380dff488ed717f7`](https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) |
-| **Liquidity** | 100% of LP burned · [burn tx](https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996) |
+| **Network** | Elysium |
+| **Status** | Pre-launch |
+| **Contract address** | Not published yet. Announced on [@VeloraLabs](https://x.com/VeloraLabs) and the `$VELORA` page. |
 
 **What it is for**
 
@@ -517,33 +509,28 @@ The site runs on **[veloralabs.network](https://www.veloralabs.network)**.
 - **Stake to rank:** stake behind models you trust and share in their rewards when they score well.
 - **Protocol fees:** a share of network fees flows to stakers.
 
-**Why Robinhood Chain**
-
-Velora forecasts tokenized stocks. Launching the token on the same chain where those stock tokens
-live keeps everything in one place: the markets being forecast, the oracle prices used for grading,
-and the token used to pay and stake.
-
 > Velora never asks for a seed phrase or private key, never DMs first, and never runs a "presale"
 > before the official announcement.
 
 ## Token config
 
-`$VELORA` launched on Dec 3, 2026. The live values in `config.js`:
+Token status lives in `config.js`:
 
 ```js
 token: {
   symbol: "VELORA",
-  chain: "Robinhood Chain",
-  launched: true,
-  contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-  buyUrl: "https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-  explorerUrl: "https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-  lpBurnTx: "https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996"
+  chain: "Elysium",
+  launched: false,
+  contractAddress: "",
+  buyUrl: "",
+  explorerUrl: "",
+  lpBurnTx: ""
 }
 ```
 
-The contract address shows on the landing page, the `$VELORA` page, the Ask engine and the docs.
-`buyUrl` points to the Pons launchpad and adds a Buy button next to it.
+While `launched` is `false`, no contract address is shown anywhere. Set `launched: true` and fill
+`contractAddress` (plus optional `buyUrl`, `explorerUrl`, `lpBurnTx`) to show it on the landing page,
+the `$VELORA` page, the Ask engine and the docs.
 
 ## Roadmap
 
@@ -558,15 +545,16 @@ The contract address shows on the landing page, the `$VELORA` page, the Ask engi
 - [ ] On-chain oracle integration
 - [ ] Public forecast API and SDK
 - [ ] Mainnet scoring contract
-- [x] `$VELORA` token launch on Robinhood Chain
+- [ ] `$VELORA` token launch on Elysium
 
 ## FAQ
 
 **Which network is `$VELORA` on?**
-Robinhood Chain.
+Elysium.
 
 **What is the contract address?**
-`0xd147d120db8ff5b357b81fd7380dff488ed717f7`. This is the only official address. Any other one is not ours.
+It has not been published yet. It will appear on the `$VELORA` page and on
+[@VeloraLabs](https://x.com/VeloraLabs). Only trust that address.
 
 **Are the prices in the app real?**
 Yes. Prices come from live public market data through `/api/quotes`. The forecasting models and
