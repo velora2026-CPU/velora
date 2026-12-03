@@ -184,7 +184,7 @@ thanks to everyone who stuck with us through the delay. now the fun part starts
 ```
 
 ## LP burn 100%
-Video: `velora-burn.mp4` (12 detik, 1080p60). Ganti `[link burn tx]` dengan link tx asli.
+Video: `velora-burn.mp4` (12 detik, 1080p60). Link tx burn sudah diisi.
 
 ```
 quick update on $VELORA
@@ -195,7 +195,7 @@ not locked for 6 months, not sitting in a multisig, burned. the tokens went to t
 
 we built velora around one idea: you shouldn't have to trust anyone, you should be able to check. the forecasts work that way, the scores work that way, and the liquidity should too
 
-here's the tx, go look: [link burn tx]
+here's the tx, go look: https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996
 
 same as always, the only CA is the one posted on this account
 

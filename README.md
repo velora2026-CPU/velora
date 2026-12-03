@@ -43,7 +43,9 @@
 > 0xd147d120db8ff5b357b81fd7380dff488ed717f7
 > ```
 >
-> [Buy on Pons](https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · [View on explorer](https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · Any other address claiming to be Velora is not ours. Always check it
+> LP is 100% burned ([tx](https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996)).
+>
+> [Buy on Pons](https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · [View on explorer](https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · Any other address claiming to be Velora is not ours. Always check it
 > against [veloralabs.network](https://www.veloralabs.network) and [@VeloraLabs](https://x.com/VeloraLabs).
 
 ## Screenshots
@@ -497,7 +499,8 @@ The site runs on **[veloralabs.network](https://www.veloralabs.network)**.
 | **Ticker** | `$VELORA` |
 | **Network** | Robinhood Chain |
 | **Status** | Live since Dec 3, 2026, 14:00 UTC |
-| **Contract address** | [`0xd147d120db8ff5b357b81fd7380dff488ed717f7`](https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) |
+| **Contract address** | [`0xd147d120db8ff5b357b81fd7380dff488ed717f7`](https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) |
+| **Liquidity** | 100% of LP burned · [burn tx](https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996) |
 
 **What it is for**
 
@@ -525,7 +528,8 @@ token: {
   launched: true,
   contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
   buyUrl: "https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-  explorerUrl: "https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7"
+  explorerUrl: "https://robin.etherscan.io/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
+  lpBurnTx: "https://robin.etherscan.io/tx/0x24b8dc37ed24c5077003f2a83cfac3eb3319330fe6ccb777695e900674191996"
 }
 ```
 
