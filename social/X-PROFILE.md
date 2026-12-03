@@ -201,3 +201,20 @@ same as always, the only CA is the one posted on this account
 
 @RobinhoodApp
 ```
+
+## Ajak beli: produk sudah jalan
+Gambar: `post-app.png`
+
+```
+most tokens launch with a promise. velora launched with a working app
+
+go to veloralabs.network right now. ask it about any stock token, see what a dozen AI models think, then check how often each of them has actually been right. every call locked before the move, every score public
+
+that's what $VELORA powers. paying for forecasts, staking behind the models you trust, a share of the fees
+
+LP is 100% burned. we can't pull anything even if we wanted to
+
+CA: 0xd147d120db8ff5b357b81fd7380dff488ed717f7
+
+day one is always noisy. we're here for what comes after
+```
