@@ -15,7 +15,7 @@ window.VELORA_CONFIG = {
     chain: "Robinhood Chain", // network the token is live on
     launched: true,
     contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-    buyUrl: "",            // isi link DEX swap kalau mau tombol Buy muncul
+    buyUrl: "https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
     explorerUrl: "https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7"
   }
 };

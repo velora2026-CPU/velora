@@ -43,7 +43,7 @@
 > 0xd147d120db8ff5b357b81fd7380dff488ed717f7
 > ```
 >
-> [View on explorer](https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · Any other address claiming to be Velora is not ours. Always check it
+> [Buy on Pons](https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · [View on explorer](https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · Any other address claiming to be Velora is not ours. Always check it
 > against [veloralabs.network](https://www.veloralabs.network) and [@VeloraLabs](https://x.com/VeloraLabs).
 
 ## Screenshots
@@ -524,13 +524,13 @@ token: {
   chain: "Robinhood Chain",
   launched: true,
   contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
-  buyUrl: "",
+  buyUrl: "https://ponsfamily.com/launchpad/0xd147d120db8ff5b357b81fd7380dff488ed717f7",
   explorerUrl: "https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7"
 }
 ```
 
 The contract address shows on the landing page, the `$VELORA` page, the Ask engine and the docs.
-Setting `buyUrl` adds a Buy button next to it.
+`buyUrl` points to the Pons launchpad and adds a Buy button next to it.
 
 ## Roadmap
 
