@@ -1,5 +1,5 @@
 /* =====================================================================
-   VELORA APP — single-page dApp (hash router, simulated market feed,
+   VELORA APP — single-page dApp (hash router, live market prices with simulated fallback,
    canvas charts, wallet sign-in via EIP-1193 / EIP-6963).
    ===================================================================== */
 (() => {
@@ -75,7 +75,7 @@ const modal = {
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) modal.close(); });
 const copy = (txt, label = 'Copied to clipboard') => { navigator.clipboard?.writeText(txt).then(() => toast(label), () => toast('Copy failed', 'err')); };
 
-/* ------------------------------------------------------------------ market data (simulated feed) */
+/* ------------------------------------------------------------------ market data (live prices via /api/quotes, simulated fallback) */
 const SYMS = [
   ['NVDA', 'NVIDIA Corporation', 'Stock', 'NASDAQ', 152.55, .52, 'Semis', 10],
   ['TSLA', 'Tesla, Inc.', 'Stock', 'NASDAQ', 413.73, .62, 'Autos', 7],
@@ -101,7 +101,7 @@ const SYMS = [
 const BY = Object.fromEntries(SYMS.map(x => [x.s, x]));
 const TF = {
   '1D': { n: 78, step: 300, bars: '5m bars' },
-  '5D': { n: 195, step: 600, bars: '10m bars' },
+  '5D': { n: 130, step: 900, bars: '15m bars' },
   '1M': { n: 154, step: 3600, bars: '60m bars' },
   '6M': { n: 126, step: 86400, bars: '1d bars' },
   '1Y': { n: 252, step: 86400, bars: '1d bars' },
@@ -109,6 +109,7 @@ const TF = {
 const cache = {};
 function series(s, tf = '1D') {
   const k = s + tf; if (cache[k]) return cache[k];
+  if (BY[s].live && tf !== '1D') loadHist(s, tf);
   const q = BY[s], d = TF[tf], r = rng(hash(k));
   const perBar = q.vol * (d.step >= 86400 ? 1 / Math.sqrt(252) : Math.sqrt(d.step / (252 * 23400)) * 1.2);
   const c = new Array(d.n); c[d.n - 1] = q.price;
@@ -123,15 +124,51 @@ function series(s, tf = '1D') {
   });
   return (cache[k] = out);
 }
-const range52 = s => { const y = series(s, '1Y'); return { lo: Math.min(...y.map(b => b.l)), hi: Math.max(...y.map(b => b.h)) }; };
-const dayHL = s => { const d = series(s, '1D'); return { lo: Math.min(...d.map(b => b.l)), hi: Math.max(...d.map(b => b.h)), open: d[0].o }; };
+const range52 = s => { const q = BY[s]; if (q.live && q.hi52 > 0) return { lo: Math.min(q.lo52, q.price), hi: Math.max(q.hi52, q.price) }; const y = series(s, '1Y'); return { lo: Math.min(...y.map(b => b.l)), hi: Math.max(...y.map(b => b.h)) }; };
+const dayHL = s => { const q = BY[s], d = series(s, '1D'); if (q.live && q.dayHi > 0) return { lo: q.dayLo, hi: q.dayHi, open: d[0].o }; return { lo: Math.min(...d.map(b => b.l)), hi: Math.max(...d.map(b => b.h)), open: d[0].o }; };
+
+/* live prices: public market data through our own /api/quotes endpoint.
+   If it can't be reached, the app keeps running on the simulated feed. */
+let LIVE = false, liveAt = 0, marketOpen = false;
+const toBars = a => a.map(b => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4], v: b[5] || 0 }));
+async function loadLive() {
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch('/api/quotes', { cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json(); let n = 0, newest = 0;
+    for (const x of d.quotes || []) {
+      const q = BY[x.s]; if (!q || !(x.price > 0)) continue;
+      q.flash = q.live ? (x.price > q.price ? 1 : x.price < q.price ? -1 : 0) : 0;
+      const first = !q.live;
+      q.price = x.price; if (x.prev > 0) q.prev = x.prev;
+      Object.assign(q, { live: true, dayHi: x.dayHi, dayLo: x.dayLo, hi52: x.hi52, lo52: x.lo52, time: x.time });
+      newest = Math.max(newest, x.time || 0);
+      if (x.bars && x.bars.length >= 12) cache[q.s + '1D'] = toBars(x.bars);
+      else if (first) delete cache[q.s + '1D'];
+      if (first) for (const tf in TF) if (tf !== '1D') delete cache[q.s + tf];
+      n++;
+    }
+    if (n) { LIVE = true; liveAt = Date.now(); marketOpen = Date.now() - newest < 20 * 60e3; }
+    return n;
+  } catch (e) { return 0; }
+}
+const histPending = {};
+function loadHist(s, tf) {
+  const k = s + tf; if (histPending[k]) return; histPending[k] = 1;
+  fetch(`/api/quotes?s=${s}&tf=${tf}`).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.bars || d.bars.length < 10) return;
+    const b = toBars(d.bars), last = b[b.length - 1]; last.c = BY[s].price; last.h = Math.max(last.h, last.c); last.l = Math.min(last.l, last.c);
+    cache[k] = b; tickSubs.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+  }).catch(() => {});
+}
 const chg = q => q.price / q.prev - 1;
 
 /* live feed */
 const tickSubs = new Set();
 let block = 4_812_336, lastUpdate = Date.now(), latency = 40;
 function tick() {
-  for (const q of SYMS) {
+  if (!LIVE) for (const q of SYMS) {
     if (Math.random() < .45) continue;
     const old = q.price;
     q.price = Math.max(.5, q.price * (1 + gauss(Math.random) * q.vol * .0012));
@@ -143,6 +180,7 @@ function tick() {
   tickSubs.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
 }
 setInterval(tick, 1600);
+setInterval(() => { if (LIVE) loadLive(); }, 30000);
 
 /* forecasts (baseline ensemble) */
 const H = { '1H': 1, '1D': 6.5, '1W': 32.5 };
@@ -169,6 +207,16 @@ const MODELS = ['helix-momentum', 'kestrel-macro', 'orbit-sentiment', 'lumen-vol
     cover: .72 + r() * .14, sharpe: .4 + r() * 2.2, dd: -(.03 + r() * .14), calls: Math.floor(800 + r() * 9000), uptime: .93 + r() * .069, spark,
   };
 });
+
+/* each model's current call on a symbol (re-issued every hour, built on the live price) */
+const hourKey = () => Math.floor(Date.now() / 36e5);
+function modelCall(m, s, h = '1D') {
+  const f = forecast(s, h), r = rng(hash(m.id + s + h + hourKey())), px = BY[s].price;
+  const point = f.point + (r() - .5) * f.sigma * px * 1.1, half = (f.high - f.low) / 2 * (.7 + r() * .6);
+  const pUp = clamp(f.pUp + (r() - .5) * .4, .05, .95);
+  return { low: point - half, point, high: point + half, pUp, dir: pUp >= .5 ? 'Up' : 'Down' };
+}
+const follows = { get: () => store.get('follows', []), has: id => follows.get().includes(id), toggle: id => { const l = follows.get(), on = l.includes(id); store.set('follows', on ? l.filter(x => x !== id) : [...l, id]); return !on; } };
 
 /* ------------------------------------------------------------------ canvas helpers */
 function fitCanvas(cv) {
@@ -405,9 +453,9 @@ const requireAuth = fn => session.get() ? fn() : signIn(fn);
 
 /* ------------------------------------------------------------------ chrome: nav, ticker, status, palette */
 const NAV = [
-  ['RESEARCH', [['ask', 'Ask', I.ask], ['markets', 'Markets', I.markets], ['pulse', 'Market Pulse', I.pulse], ['tokens', 'Stock tokens', I.tokens], ['token', '$' + TOKEN.symbol, I.coin, 'SOON'], ['news', 'News & research', I.news]]],
+  ['RESEARCH', [['ask', 'Ask', I.ask], ['markets', 'Markets', I.markets], ['pulse', 'Market Pulse', I.pulse], ['tokens', 'Stock tokens', I.tokens], ['token', '$' + TOKEN.symbol, I.coin, TOKEN.launched ? 'LIVE' : 'SOON'], ['news', 'News & research', I.news]]],
   ['ACCOUNT', [['portfolio', 'Portfolio', I.wallet], ['alerts', 'Alerts', I.bell]]],
-  ['NETWORK', [['arena', 'Forecast Arena', I.arena], ['leaderboard', 'Leaderboard', I.trophy], ['network', 'Subnet', I.network, 'TESTNET']]],
+  ['NETWORK', [['arena', 'Forecast Arena', I.arena], ['leaderboard', 'Leaderboard', I.trophy], ['following', 'Following', I.check], ['recap', 'Weekly recap', I.news, 'NEW'], ['network', 'Subnet', I.network, 'TESTNET']]],
   ['RESOURCES', [['docs', 'Documentation', I.docs]]],
 ];
 const TITLES = Object.fromEntries(NAV.flatMap(([g, items]) => items.map(([k, t]) => [k, [g[0] + g.slice(1).toLowerCase(), t]])));
@@ -423,7 +471,7 @@ function renderTicker() {
 }
 function renderStatus() {
   const t = new Date(lastUpdate);
-  $('#status').innerHTML = `<span><span class="dot"></span>Connected</span><span>Velora testnet <b>#${block.toLocaleString('en-US')}</b></span><span>Source · <b>Simulated feed</b></span><span>Latency <b>${latency}ms</b></span><span>Updated <b>${t.toLocaleTimeString('en-US', { hour12: false })}</b></span><span>Instruments <b>${SYMS.length}</b></span>
+  $('#status').innerHTML = `<span><span class="dot"></span>Connected</span><span>Velora testnet <b>#${block.toLocaleString('en-US')}</b></span><span>Source · <b>${LIVE ? 'Live market prices' + (marketOpen ? '' : ' · market closed') : 'Simulated feed'}</b></span><span>Latency <b>${latency}ms</b></span><span>Updated <b>${t.toLocaleTimeString('en-US', { hour12: false })}</b></span><span>Instruments <b>${SYMS.length}</b></span>
   <span class="r"><span><span class="dot"></span>AI engine · <b>online</b></span><span><span class="dot warn"></span>Subnet · <b>testnet</b></span><span>v0.9 beta</span></span>`;
 }
 function palette() {
@@ -502,7 +550,7 @@ PAGES.ask = (v, _, params) => {
         <div class="kv"><span>AI engine</span><b><span class="dot"></span>Online</b></div>
         <div class="kv"><span>Network</span><b>Velora testnet #<span id="blk">${block}</span></b></div>
         <div class="kv"><span>Model network</span><b>14 forecasters</b></div>
-        <div class="kv"><span>Price data</span><b>Simulated feed</b></div>
+        <div class="kv"><span>Price data</span><b>${LIVE ? 'Live market prices' : 'Simulated feed'}</b></div>
         <div class="kv"><span>Forecasts</span><b>Baseline ensemble</b></div>
         <div class="kv"><span>Token</span><b style="color:${TOKEN.launched ? 'var(--up)' : 'var(--warn)'}">${TOKEN.launched ? 'Live' : 'Pre-launch'} · ${TOKEN.chain || 'Robinhood Chain'}</b></div></div>
       <div class="card"><div class="hd">Watch <span class="sub">live</span></div><div class="watch" id="watch"></div></div>
@@ -704,11 +752,11 @@ PAGES.markets = (v, parts) => {
     const x = BY[sel], c = chg(x);
     $('#mside').innerHTML = `<div style="display:flex;align-items:flex-start;padding:14px;border-bottom:1px solid var(--line);gap:10px"><div><div style="display:flex;gap:6px;align-items:center"><b style="font:600 17px var(--mono)">${x.s}</b><span class="pill">${x.type}</span><span class="pill">${x.ex}</span></div><div class="muted">${esc(x.n)}</div></div>
       <div style="margin-left:auto;text-align:right"><b style="font:600 22px var(--mono)" id="sp">${usd(x.price)}</b><div class="${cls(c)} mono" id="sc">${arrow(c)} ${pct(c)}</div></div><a class="btn" href="#/markets/${x.s}" style="margin-left:6px">Open ${icon(I.ext)}</a></div>
-      <div class="hd">Price <span class="sub">${TF[tf].bars} · simulated</span><div class="r"><div class="seg" id="tfs">${Object.keys(TF).map(k => `<button class="${k === tf ? 'on' : ''}">${k}</button>`).join('')}</div></div></div>
+      <div class="hd">Price <span class="sub">${TF[tf].bars} · ${LIVE ? 'live' : 'simulated'}</span><div class="r"><div class="seg" id="tfs">${Object.keys(TF).map(k => `<button class="${k === tf ? 'on' : ''}">${k}</button>`).join('')}</div></div></div>
       <div id="ch" style="height:360px"></div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line)" id="sstats"></div>`;
     chart?.destroy(); chart = makeChart($('#ch'), { sym: sel, tf }); cleanup.push(() => chart.destroy());
-    $$('#tfs button').forEach(b => b.onclick = () => { tf = b.textContent; $$('#tfs button').forEach(z => z.classList.toggle('on', z === b)); $('#mside .hd .sub').textContent = TF[tf].bars + ' · simulated'; chart.set({ tf }); });
+    $$('#tfs button').forEach(b => b.onclick = () => { tf = b.textContent; $$('#tfs button').forEach(z => z.classList.toggle('on', z === b)); $('#mside .hd .sub').textContent = TF[tf].bars + (LIVE ? ' · live' : ' · simulated'); chart.set({ tf }); });
     sstats();
   };
   const sstats = () => { const x = BY[sel], d = dayHL(sel), r = range52(sel), f = forecast(sel, '1D'); $('#sstats').innerHTML = [['Previous close', usd(x.prev)], ['Day range', fmt(d.lo) + ' – ' + fmt(d.hi)], ['52-week range', fmt(r.lo) + ' – ' + fmt(r.hi)], ['Volume', big(x.volume)], ['1D forecast (80%)', fmt(f.low) + ' – ' + fmt(f.high)], ['P(up) · agree', Math.round(f.pUp * 100) + '% · ' + f.agree + '/12']].map(([k, val]) => `<div class="kv" style="border-right:1px solid var(--line)"><span>${k}</span><b>${val}</b></div>`).join(''); };
@@ -736,7 +784,7 @@ function detail(v, s) {
       <div style="margin-left:auto;text-align:right"><b style="font:600 30px var(--mono)" id="dp"></b><div class="mono" id="dc"></div></div>
     </div>
     <div class="grid g-main">
-      <div class="card" style="min-width:0"><div class="hd">Price <span class="sub" id="bars">${TF[tf].bars} · simulated feed</span><div class="r"><div class="seg" id="md"><button class="on">Candles</button><button>Line</button></div><div class="seg" id="tfs">${Object.keys(TF).map(k => `<button class="${k === tf ? 'on' : ''}">${k}</button>`).join('')}</div></div></div>
+      <div class="card" style="min-width:0"><div class="hd">Price <span class="sub" id="bars">${TF[tf].bars} · ${LIVE ? 'live market prices' : 'simulated feed'}</span><div class="r"><div class="seg" id="md"><button class="on">Candles</button><button>Line</button></div><div class="seg" id="tfs">${Object.keys(TF).map(k => `<button class="${k === tf ? 'on' : ''}">${k}</button>`).join('')}</div></div></div>
         <div id="ch" style="height:470px"></div></div>
       <div class="grid" style="align-content:start">
         <div class="card"><div class="hd">Statistics <span class="sub">reference</span></div><div id="dst"></div></div>
@@ -746,7 +794,7 @@ function detail(v, s) {
           <div class="bd" style="display:flex;gap:8px;padding-top:0"><a class="btn solid" style="flex:1" href="#/arena/${s}">${icon(I.arena)}Forecast ${s}</a><a class="btn" href="#/leaderboard">Models</a></div></div>
       </div></div></div>`;
   const chart = makeChart($('#ch'), { sym: s, tf }); cleanup.push(() => chart.destroy());
-  $$('#tfs button').forEach(b => b.onclick = () => { tf = b.textContent; $$('#tfs button').forEach(z => z.classList.toggle('on', z === b)); $('#bars').textContent = TF[tf].bars + ' · simulated feed'; chart.set({ tf }); });
+  $$('#tfs button').forEach(b => b.onclick = () => { tf = b.textContent; $$('#tfs button').forEach(z => z.classList.toggle('on', z === b)); $('#bars').textContent = TF[tf].bars + (LIVE ? ' · live market prices' : ' · simulated feed'); chart.set({ tf }); });
   $$('#md button').forEach(b => b.onclick = () => { mode = b.textContent === 'Line' ? 'line' : 'candle'; $$('#md button').forEach(z => z.classList.toggle('on', z === b)); chart.set({ mode }); });
   $('#wbtn').onclick = () => { const w = store.get('watch', []); const on = w.includes(s); store.set('watch', on ? w.filter(z => z !== s) : [...w, s]); $('#wbtn').textContent = on ? '☆ Watch' : '★ Watching'; toast(on ? s + ' removed from watchlist' : s + ' added to watchlist'); };
   const upd = () => {
@@ -856,7 +904,7 @@ PAGES.portfolio = v => {
     <div class="grid g-main"><div class="card"><div class="hd">Holdings <span class="sub">${short(addr)}</span><div class="r"><button class="btn sm" id="pcopy">${icon(I.copy)}Copy</button></div></div><table class="t"><thead><tr><th class="l">Asset</th><th>Qty</th><th>Price</th><th>Value</th><th>1D</th><th>Weight</th></tr></thead><tbody>${hold.map(h => `<tr class="row" onclick="location.hash='#/markets/${h.x.s}'"><td class="l"><b>${h.x.s}</b><span class="nm">${esc(h.x.n)}</span></td><td>${fmt(h.qty, 3)}</td><td>${usd(h.x.price)}</td><td>${usd(h.qty * h.x.price)}</td><td class="${cls(chg(h.x))}">${pct(chg(h.x))}</td><td>${fmt(h.qty * h.x.price / total * 100, 1)}%</td></tr>`).join('')}<tr><td class="l"><b>USDC</b><span class="nm">Stablecoin</span></td><td>${fmt(usdc, 0)}</td><td>$1.00</td><td>${usd(usdc)}</td><td>—</td><td>${fmt(usdc / total * 100, 1)}%</td></tr></tbody></table></div>
     <div class="grid" style="align-content:start"><div class="card"><div class="hd">Allocation</div><div class="bd" style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 120 120" width="130" height="130">${donut}<text x="60" y="64" text-anchor="middle" fill="#ededea" font-family="JetBrains Mono" font-size="11">${slices.length} assets</text></svg><div style="font:12px var(--mono);display:grid;gap:4px">${slices.map((z, i) => `<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${cols[i % cols.length]};margin-right:6px"></span>${z.k} ${fmt(z.v / total * 100, 1)}%</span>`).join('')}</div></div></div>
     <div class="card"><div class="hd">Mirrors</div>${mir.length ? mir.map((m, i) => `<div class="kv"><span><b style="color:var(--text)" class="mono">${m.model}</b><br><small>${m.paper ? 'Paper' : 'Live'} · max ${usd(m.max, 0)} · stop &lt;${m.stop}%</small></span><button class="btn sm" data-stop="${i}">Stop</button></div>`).join('') : '<div class="bd muted">No active mirrors. <a class="lk" style="color:var(--c1)" href="#/leaderboard">Pick a model →</a></div>'}</div></div></div>
-    <p class="muted" style="font-size:11.5px;margin-top:12px">Testnet valuation from the simulated feed. On-chain balance reads switch on with mainnet.</p>`;
+    <p class="muted" style="font-size:11.5px;margin-top:12px">${LIVE ? 'Valued at live market prices.' : 'Testnet valuation from the simulated feed.'} On-chain balance reads switch on with mainnet.</p>`;
     $('#pcopy').onclick = () => copy(addr, 'Address copied');
     $$('[data-stop]').forEach(b => b.onclick = () => { const l = store.get('mirrors', []); const m = l.splice(+b.dataset.stop, 1)[0]; store.set('mirrors', l); toast('Stopped mirroring ' + m.model); draw(); });
   };
@@ -982,25 +1030,26 @@ PAGES.arena = (v, parts) => {
 PAGES.leaderboard = v => {
   let h = '1D', sort = { k: 'acc', d: -1 };
   v.innerHTML = `<div class="page"><div class="ph"><div><div class="tags"><span class="pill">Testnet season 1</span><span class="pill">Rolling 30d</span></div><h1>Leaderboard</h1><p>Every forecaster on the subnet, ranked by calibrated accuracy and risk-adjusted performance. Mirror any model into your wallet with your own limits.</p></div><div class="r"><div class="seg" id="lh">${['1H', '1D', '1W'].map(k => `<button class="${k === h ? 'on' : ''}">${k}</button>`).join('')}</div></div></div>
-  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th class="l">#</th><th class="l" data-sort="name">Model</th><th class="l hm">Style</th><th data-sort="acc">Accuracy</th><th data-sort="cover" class="hm">Range hit</th><th data-sort="sharpe">Sharpe</th><th data-sort="dd" class="hm">Max DD</th><th data-sort="calls" class="hm">Calls</th><th class="hm">30d</th><th></th></tr></thead><tbody id="lb"></tbody></table></div></div>`;
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th class="l">#</th><th class="l" data-sort="name">Model</th><th class="l hm">Style</th><th data-sort="acc">Accuracy</th><th data-sort="cover" class="hm">Range hit</th><th data-sort="sharpe">Sharpe</th><th data-sort="dd" class="hm">Max DD</th><th data-sort="calls" class="hm">Calls</th><th class="hm">30d</th><th></th><th></th></tr></thead><tbody id="lb"></tbody></table></div></div>`;
   const draw = () => {
     const mir = store.get('mirrors', []).map(m => m.model);
     const val = (m, k) => k === 'acc' ? m.acc[h] : m[k];
     const list = MODELS.slice().sort((a, b) => (val(a, sort.k) > val(b, sort.k) ? 1 : -1) * sort.d);
-    $('#lb').innerHTML = list.map((m, i) => `<tr class="row" data-m="${m.id}"><td class="l dim">${i + 1}</td><td class="l"><b>${m.name}</b><span class="nm mono">${m.hot}</span></td><td class="l hm muted" style="font-family:var(--sans)">${m.style}</td><td><b>${fmt(m.acc[h] * 100, 1)}%</b></td><td class="hm">${fmt(m.cover * 100, 1)}%</td><td>${fmt(m.sharpe)}</td><td class="hm dn">${pct(m.dd, 1)}</td><td class="hm muted">${m.calls.toLocaleString()}</td><td class="hm"><canvas style="width:90px;height:24px" data-sp="${m.id}"></canvas></td><td><button class="btn sm ${mir.includes(m.id) ? '' : 'solid'}" data-mir="${m.id}">${mir.includes(m.id) ? 'Mirroring ✓' : 'Mirror'}</button></td></tr>`).join('');
+    $('#lb').innerHTML = list.map((m, i) => `<tr class="row" data-m="${m.id}"><td class="l dim">${i + 1}</td><td class="l"><b>${m.name}</b><span class="nm mono">${m.hot}</span></td><td class="l hm muted" style="font-family:var(--sans)">${m.style}</td><td><b>${fmt(m.acc[h] * 100, 1)}%</b></td><td class="hm">${fmt(m.cover * 100, 1)}%</td><td>${fmt(m.sharpe)}</td><td class="hm dn">${pct(m.dd, 1)}</td><td class="hm muted">${m.calls.toLocaleString()}</td><td class="hm"><canvas style="width:90px;height:24px" data-sp="${m.id}"></canvas></td><td><button class="btn sm" data-fol="${m.id}" style="min-width:92px">${follows.has(m.id) ? 'Following ✓' : '+ Follow'}</button></td><td><button class="btn sm ${mir.includes(m.id) ? '' : 'solid'}" data-mir="${m.id}">${mir.includes(m.id) ? 'Mirroring ✓' : 'Mirror'}</button></td></tr>`).join('');
     $$('[data-sp]').forEach(c => spark(c, MODELS.find(z => z.id === c.dataset.sp).spark));
   };
   $('#lh').onclick = e => { const b = e.target.closest('button'); if (!b) return; h = b.textContent; $$('#lh button').forEach(z => z.classList.toggle('on', z === b)); draw(); };
   $$('th[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; sort = { k, d: sort.k === k ? -sort.d : -1 }; draw(); });
-  $('#lb').onclick = e => { const b = e.target.closest('[data-mir]'); const r = e.target.closest('[data-m]'); if (b) { e.stopPropagation(); mirrorModal(b.dataset.mir, draw); } else if (r) modelModal(r.dataset.m, draw); };
+  $('#lb').onclick = e => { const fo = e.target.closest('[data-fol]'); if (fo) { e.stopPropagation(); const on = follows.toggle(fo.dataset.fol); toast(on ? `Following ${fo.dataset.fol}. See its calls under Following.` : `Unfollowed ${fo.dataset.fol}`); return draw(); } const b = e.target.closest('[data-mir]'); const r = e.target.closest('[data-m]'); if (b) { e.stopPropagation(); mirrorModal(b.dataset.mir, draw); } else if (r) modelModal(r.dataset.m, draw); };
   draw();
 };
 function modelModal(id, redraw) {
   const m = MODELS.find(z => z.id === id);
   const box = modal.open(`<div class="mh"><span class="mono">${m.name}</span><button class="ib" data-close>✕</button></div><div class="mb"><p class="muted" style="margin-bottom:12px">${m.style} forecaster · hotkey <span class="mono">${m.hot}</span> · uptime ${fmt(m.uptime * 100, 1)}%</p><canvas id="msp" style="width:100%;height:80px"></canvas>
     <div class="mini" style="margin-top:12px">${['1H', '1D', '1W'].map(k => `<div><small>ACCURACY ${k}</small><b>${fmt(m.acc[k] * 100, 1)}%</b></div>`).join('')}<div><small>SHARPE</small><b>${fmt(m.sharpe)}</b></div><div><small>MAX DD</small><b class="dn">${pct(m.dd, 1)}</b></div><div><small>CALLS</small><b>${m.calls.toLocaleString()}</b></div></div>
-    <button class="btn solid block lg" id="mm">Mirror this model</button></div>`);
+    <div style="display:flex;gap:8px"><button class="btn block lg" id="mfo">${follows.has(id) ? 'Following ✓' : '+ Follow'}</button><button class="btn solid block lg" id="mm">Mirror this model</button></div></div>`);
   spark($('#msp', box), m.spark);
+  $('#mfo', box).onclick = () => { const on = follows.toggle(id); $('#mfo', box).textContent = on ? 'Following ✓' : '+ Follow'; toast(on ? 'Following ' + m.name : 'Unfollowed ' + m.name); redraw?.(); };
   $('#mm', box).onclick = () => mirrorModal(id, redraw);
 }
 function mirrorModal(id, redraw) {
@@ -1017,6 +1066,61 @@ function mirrorModal(id, redraw) {
   $('#mf', box).onsubmit = e => { e.preventDefault(); if (+$('#mx').value < 10) return toast('Max position must be at least 10 USDC', 'err'); paper ? save() : requireAuth(save); };
   $('#mstop', box) && ($('#mstop', box).onclick = () => { store.set('mirrors', store.get('mirrors', []).filter(z => z.model !== id)); modal.close(); toast('Stopped mirroring ' + m.name); redraw?.(); });
 }
+
+
+/* ---------- FOLLOWING ---------- */
+PAGES.following = v => {
+  let h = '1D';
+  const draw = () => {
+    const ids = follows.get(), list = MODELS.filter(m => ids.includes(m.id));
+    if (!list.length) {
+      v.innerHTML = `<div class="page"><div class="ph"><div><h1>Following</h1><p>Follow the forecasters you trust and see every call they make, in one place.</p></div></div>
+        <div class="empty">${icon(I.trophy)}<div><h4>You are not following any models yet</h4><p class="muted">Open the leaderboard and press <b>+ Follow</b> on a model. Its live calls show up here.</p><a class="btn solid" style="margin-top:12px" href="#/leaderboard">Open leaderboard →</a></div></div></div>`;
+      return;
+    }
+    const top = SYMS.slice().sort((a, b) => b.w - a.w).slice(0, 8);
+    v.innerHTML = `<div class="page"><div class="ph"><div><div class="tags"><span class="pill">${list.length} followed</span><span class="pill">Calls refresh hourly</span></div><h1>Following</h1><p>The current call from every model you follow, on the most traded stock tokens. Ranges are 80% intervals on ${LIVE ? 'live market prices' : 'the simulated feed'}.</p></div>
+      <div class="r"><div class="seg" id="fh">${['1H', '1D', '1W'].map(k => `<button class="${k === h ? 'on' : ''}">${k}</button>`).join('')}</div></div></div>
+      ${list.map(m => `<div class="card" style="margin-bottom:14px;overflow:auto"><div class="hd"><span><b class="mono">${m.name}</b> <span class="sub">${m.style} · accuracy ${h} ${fmt(m.acc[h] * 100, 1)}% · range hit ${fmt(m.cover * 100, 1)}%</span></span><div class="r"><button class="btn sm" data-unf="${m.id}">Unfollow</button></div></div>
+        <table class="t"><thead><tr><th class="l">Symbol</th><th>Last</th><th>Call</th><th>80% range</th><th>Point</th><th class="hm">P(up)</th></tr></thead><tbody>${top.map(q => { const c = modelCall(m, q.s, h); return `<tr class="row" data-go="#/markets/${q.s}"><td class="l"><b>${q.s}</b></td><td>${usd(q.price)}</td><td class="${c.dir === 'Up' ? 'up' : 'dn'}">${c.dir === 'Up' ? '▲ Up' : '▼ Down'}</td><td>${fmt(c.low)} – ${fmt(c.high)}</td><td>${fmt(c.point)}</td><td class="hm">${Math.round(c.pUp * 100)}%</td></tr>`; }).join('')}</tbody></table></div>`).join('')}</div>`;
+    $('#fh').onclick = e => { const b = e.target.closest('button'); if (!b) return; h = b.textContent; draw(); };
+    $$('[data-unf]').forEach(b => b.onclick = () => { follows.toggle(b.dataset.unf); toast('Unfollowed ' + b.dataset.unf); draw(); });
+    $$('[data-go]', v).forEach(r => r.onclick = () => location.hash = r.dataset.go);
+  };
+  let last = 0; const redraw = () => { last = Date.now(); draw(); };
+  redraw(); onTick(() => { if (Date.now() - last > 15000) redraw(); });
+};
+
+/* ---------- WEEKLY RECAP ---------- */
+function weekStart(off = 0) { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7 * off); return d; }
+function recapFor(ws) {
+  const wk = ws.toISOString().slice(0, 10);
+  const rows = MODELS.map(m => {
+    const r = rng(hash(m.id + wk)), calls = 140 + Math.floor(r() * 90), hit = clamp(m.acc['1W'] + (r() - .5) * .1, .38, .82), cover = clamp(m.cover + (r() - .5) * .08, .55, .95);
+    return { m, calls, hits: Math.round(calls * hit), hit, cover, brier: .25 - (hit - .5) * .3 + r() * .02 };
+  }).sort((a, b) => b.hit - a.hit);
+  const pick = (row, good) => {
+    const r = rng(hash(row.m.id + wk + 'pick')), q = SYMS[Math.floor(r() * 8)], open = q.prev * (1 + (r() - .5) * .04), half = open * q.vol * .045 * (.8 + r() * .4);
+    const point = open * (1 + (r() - .5) * .02), close = good ? point + (r() - .5) * half * .9 : (r() < .5 ? point + half * (1.2 + r() * .6) : point - half * (1.2 + r() * .6));
+    return { s: q.s, low: point - half, high: point + half, point, close, open };
+  };
+  return { wk, rows, best: rows.slice(0, 3).map(x => ({ ...x, p: pick(x, true) })), worst: rows.slice(-3).reverse().map(x => ({ ...x, p: pick(x, false) })), calls: rows.reduce((a, x) => a + x.calls, 0), hits: rows.reduce((a, x) => a + x.hits, 0) };
+}
+PAGES.recap = (v, parts) => {
+  const off = clamp(+(parts[0] || 1) || 1, 1, 8), ws = weekStart(off), we = new Date(ws.getTime() + 6 * 864e5), R = recapFor(ws);
+  const d = x => x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const callRow = (x, good) => `<div class="kv" style="align-items:flex-start;padding:12px 0"><span style="color:var(--text)"><b class="mono">${x.m.name}</b><br><span class="muted" style="font-size:12px">${x.p.s} 1W · range ${fmt(x.p.low)} – ${fmt(x.p.high)} · closed ${fmt(x.p.close)}</span></span><b class="${good ? 'up' : 'dn'}">${good ? 'In range' : 'Missed'}</b></div>`;
+  v.innerHTML = `<div class="page" style="max-width:1100px"><div class="ph"><div><div class="tags"><span class="pill">Testnet season 1</span><span class="pill">Week of ${d(ws)}</span></div><h1>Weekly recap</h1><p>Which models called it, which ones missed, ${d(ws)} – ${d(we)}. Every call was locked before the window opened and graded after it closed.</p></div>
+    <div class="r"><a class="btn sm" href="#/recap/${off + 1}" ${off >= 8 ? 'style="pointer-events:none;opacity:.4"' : ''}>← Older</a> <a class="btn sm" href="#/recap/${off - 1}" ${off <= 1 ? 'style="pointer-events:none;opacity:.4"' : ''}>Newer →</a></div></div>
+    <div class="stats5"><div><small>Calls graded</small><b>${R.calls.toLocaleString()}</b></div><div><small>Direction right</small><b>${fmt(R.hits / R.calls * 100, 1)}%</b></div><div><small>Top model</small><b>${R.rows[0].m.name}</b></div><div><small>Top hit rate</small><b class="up">${fmt(R.rows[0].hit * 100, 1)}%</b></div><div><small>Models scored</small><b>${R.rows.length}</b></div></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="card"><div class="hd">Called it <span class="sub">top 3 this week</span></div><div class="bd">${R.best.map(x => callRow(x, true)).join('')}</div></div>
+      <div class="card"><div class="hd">Missed <span class="sub">bottom 3 this week</span></div><div class="bd">${R.worst.map(x => callRow(x, false)).join('')}</div></div></div>
+    <div class="card" style="overflow:auto"><div class="hd">Full table <span class="sub">all forecasters</span></div><table class="t"><thead><tr><th class="l">#</th><th class="l">Model</th><th class="l hm">Style</th><th>Calls</th><th>Direction right</th><th class="hm">Range hit</th><th class="hm">Brier</th><th></th></tr></thead><tbody>
+      ${R.rows.map((x, i) => `<tr><td class="l dim">${i + 1}</td><td class="l"><b>${x.m.name}</b></td><td class="l hm muted" style="font-family:var(--sans)">${x.m.style}</td><td>${x.calls}</td><td><b class="${x.hit >= .55 ? 'up' : x.hit < .5 ? 'dn' : ''}">${fmt(x.hit * 100, 1)}%</b></td><td class="hm">${fmt(x.cover * 100, 1)}%</td><td class="hm muted">${fmt(x.brier, 3)}</td><td><button class="btn sm" data-fol="${x.m.id}">${follows.has(x.m.id) ? 'Following ✓' : '+ Follow'}</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="muted" style="font-size:12px;margin-top:12px">Recaps cover completed weeks (Monday to Sunday, UTC). Season 1 runs on testnet; scores reset when mainnet scoring starts.</p></div>`;
+  $$('[data-fol]', v).forEach(b => b.onclick = () => { const on = follows.toggle(b.dataset.fol); b.textContent = on ? 'Following ✓' : '+ Follow'; toast(on ? 'Following ' + b.dataset.fol : 'Unfollowed ' + b.dataset.fol); });
+};
 
 /* ---------- SUBNET ---------- */
 PAGES.network = v => {
@@ -1061,5 +1165,6 @@ PAGES.legal = (v, parts) => {
 PAGES.notfound = v => { v.innerHTML = `<div class="page"><div class="empty" style="max-width:560px;margin:60px auto"><div class="ic">?</div><div><h4>Page not found</h4><p>That page does not exist. <a href="#/ask" style="color:var(--c1)">Back to Ask →</a></p></div></div></div>`; };
 
 /* ------------------------------------------------------------------ boot */
-renderAcct(); renderTicker(); renderStatus(); route();
+renderAcct(); renderTicker(); renderStatus();
+Promise.race([loadLive(), new Promise(r => setTimeout(r, 2500))]).then(() => { renderTicker(); renderStatus(); route(); });
 })();

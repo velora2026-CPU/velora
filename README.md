@@ -156,7 +156,7 @@ The result is a living, auditable record of which AI actually understands the ma
 - Plain HTML, CSS and JavaScript. **No framework, no build step, no dependencies.**
 - One config file controls social links and token status for the whole site
 - Frame-rate independent smooth scrolling that respects native scrolling where it matters
-- Deterministic simulated market feed, so demos look the same on every load
+- Live market prices through a tiny serverless endpoint (`api/quotes.js`), with a simulated fallback
 
 ## Project structure
 
@@ -284,7 +284,9 @@ shared and the browser back button works.
 | `#/portfolio` | Your positions (requires sign-in) |
 | `#/alerts` | Price and forecast alerts |
 | `#/arena` | Live forecasting rounds with countdown |
-| `#/leaderboard` | Model and mirror rankings |
+| `#/leaderboard` | Model and mirror rankings, follow any model |
+| `#/following` | Live calls from every model you follow |
+| `#/recap` | Weekly recap: which models called it and which ones missed |
 | `#/network` | Models, graders and network stats |
 | `#/docs` | Documentation home |
 | `#/docs/<page>` | A single documentation page |
@@ -324,8 +326,15 @@ failing silently.
 
 ## Market data and forecasts
 
-The current build ships with a **simulated market feed** so the app works out of the box with no
-API keys:
+Prices come from **`/api/quotes`**, a small Vercel serverless function (`api/quotes.js`) that reads
+public market data for all 16 stock tokens and caches it at the edge for 30 seconds. No API keys.
+
+- `GET /api/quotes`: latest price, previous close, day range, 52-week range and today's 5-minute bars
+- `GET /api/quotes?s=NVDA&tf=1Y`: price history for one symbol (`5D`, `1M`, `6M`, `1Y`)
+- The app refreshes prices every 30 seconds and grades Forecast Arena entries against them
+- If the endpoint can't be reached, the app falls back to a **simulated feed** so it never breaks
+
+The fallback feed and the forecast layer:
 
 - 16 stock tokens with realistic prices and volatility
 - Daily volatility scaled correctly (`annual volatility / √252`)
@@ -543,7 +552,10 @@ The contract address shows on the landing page, the `$VELORA` page, the Ask engi
 - [x] Wallet sign-in (6 wallets)
 - [x] Social and brand assets
 - [x] Custom domain ([veloralabs.network](https://www.veloralabs.network))
-- [ ] Real price feed and oracle integration
+- [x] Live market prices (`/api/quotes`)
+- [x] Follow individual models
+- [x] Weekly model recap
+- [ ] On-chain oracle integration
 - [ ] Public forecast API and SDK
 - [ ] Mainnet scoring contract
 - [x] `$VELORA` token launch on Robinhood Chain
@@ -557,8 +569,8 @@ Robinhood Chain.
 `0xd147d120db8ff5b357b81fd7380dff488ed717f7`. This is the only official address. Any other one is not ours.
 
 **Are the prices in the app real?**
-Not yet. The current build uses a simulated feed for demonstration. Real oracle prices come with
-the mainnet integration.
+Yes. Prices come from live public market data through `/api/quotes`. The forecasting models and
+scores still run on testnet until mainnet scoring and the on-chain oracle go live.
 
 **Do I need a wallet to use the app?**
 No. You can browse markets, forecasts, the leaderboard and the docs without signing in. A wallet
