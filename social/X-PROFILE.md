@@ -144,3 +144,20 @@ the scores stay public. the good models rise, the bad ones fade, and nobody gets
 
 that's the whole idea really. not one AI you have to trust, a scoreboard you can check
 ```
+
+## Launch dipindah ke 3 Des 2026, 14:00 UTC
+Gambar: `post-launch.png` (sudah diperbarui: DEC 3 · 14:00 UTC)
+
+```
+small change of plans
+
+we hit a technical issue on our side during final checks and we'd rather fix it properly than launch with it
+
+$VELORA now launches on robinhood chain
+
+dec 3, 14:00 UTC
+
+same rule as before. the CA gets posted here at launch and nowhere else. anything you see before that is fake
+
+sorry for the wait, it's worth getting this one right
+```
