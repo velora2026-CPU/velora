@@ -235,3 +235,18 @@ velora was never meant to be a one day thing. the app is live, LP is burned, and
 
 veloralabs.network
 ```
+
+## Dev update day 1
+Gambar: `post-progress.png`
+
+```
+day one is done
+
+not the loudest launch, but everything we said would be live is live. app works, CA is verified on the site and github, LP is burned and linked
+
+next up is real oracle prices so the model scores run on live data. after that, following individual models and a weekly recap
+
+we're not going anywhere. updates every few days from here
+
+veloralabs.network
+```

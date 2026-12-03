@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900], 'post-progress': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -181,6 +181,27 @@ if (type === 'post-build') {
     <div style="position:absolute;left:110px;right:110px;top:390px;display:flex;gap:24px;z-index:2">${items.map(card).join('')}</div>
     <div class="mono" style="position:absolute;left:0;right:0;top:762px;text-align:center;font-size:15px;letter-spacing:.14em;color:#8d9099;z-index:2">APP LIVE &nbsp;·&nbsp; LP 100% BURNED &nbsp;·&nbsp; STILL SHIPPING</div>`;
   const cv = document.getElementById('cv'); cv.style.height = '190px'; cv.style.opacity = '.55'; terrain(cv, T_OPT);
+}
+if (type === 'post-progress') {
+  const done = ['Official contract on the $VELORA page', 'CA verified on site, docs and GitHub', 'LP burn tx linked on the token page', 'Buy and explorer links live'];
+  const next = ['Real oracle prices for grading', 'Follow individual models', 'Weekly model recap'];
+  const row = (t, ok) => `<div style="display:flex;align-items:center;gap:16px;padding:17px 0;border-top:1px solid rgba(255,255,255,.07)">
+      <span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;${ok ? 'background:#3ecf8e;color:#08090c;font-weight:600' : 'border:1.5px solid rgba(232,196,124,.6)'}">${ok ? '✓' : ''}</span>
+      <span style="font-size:21px;color:${ok ? '#ededea' : '#c9cbd1'}">${t}</span></div>`;
+  const col = (label, c, list, ok) => `<div style="flex:1;padding:30px 34px 16px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(14,15,19,.84);backdrop-filter:blur(8px)">
+      <div class="mono" style="font-size:14px;letter-spacing:.22em;color:${c};display:flex;align-items:center;gap:10px;margin-bottom:14px"><i style="width:8px;height:8px;border-radius:50%;background:${c};box-shadow:0 0 12px ${c}"></i>${label}</div>
+      ${list.map(t => row(t, ok)).join('')}</div>`;
+  art.innerHTML = `${bgPost()}
+    ${mark(80, 760, 50, -24, 6)}
+    <div style="position:absolute;left:0;right:0;top:160px;text-align:center;z-index:2">
+      <div class="mono" style="font-size:15px;letter-spacing:.24em;color:#8d9099">VELORA DEV UPDATE · DAY 1</div>
+      <div class="serif" style="font-size:84px;line-height:1;margin-top:16px">Shipped, and <span class="gold">what's next.</span></div>
+    </div>
+    <div style="position:absolute;left:130px;right:130px;top:340px;display:flex;gap:26px;align-items:flex-start;z-index:2">
+      ${col('SHIPPED', '#3ecf8e', done, true)}${col('NEXT', '#e8c47c', next, false)}
+    </div>
+    <div class="mono" style="position:absolute;left:0;right:0;top:752px;text-align:center;font-size:15px;letter-spacing:.14em;color:#8d9099;z-index:2">SMALL TEAM &nbsp;·&nbsp; STEADY PACE &nbsp;·&nbsp; UPDATES EVERY FEW DAYS</div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '170px'; cv.style.opacity = '.5'; terrain(cv, T_OPT);
 }
 if (type === 'post-score') {
   // a public scoreboard: good models rise, a bad one fades out
