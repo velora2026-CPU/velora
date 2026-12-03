@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900], 'post-progress': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900], 'post-progress': [1600, 900], 'post-ship': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -202,6 +202,26 @@ if (type === 'post-progress') {
     </div>
     <div class="mono" style="position:absolute;left:0;right:0;top:752px;text-align:center;font-size:15px;letter-spacing:.14em;color:#8d9099;z-index:2">SMALL TEAM &nbsp;·&nbsp; STEADY PACE &nbsp;·&nbsp; UPDATES EVERY FEW DAYS</div>`;
   const cv = document.getElementById('cv'); cv.style.height = '170px'; cv.style.opacity = '.5'; terrain(cv, T_OPT);
+}
+if (type === 'post-ship') {
+  const item = (t, d) => `<div style="display:flex;gap:14px;padding:15px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="flex:none;width:24px;height:24px;margin-top:2px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#3ecf8e;color:#08090c;font-weight:600">✓</span><div><div style="font-size:20px;color:#ededea">${t}</div><div style="font-size:15px;color:#8d9099;margin-top:4px">${d}</div></div></div>`;
+  const sx = 1060 / 2200;
+  art.innerHTML = `${bgPost()}
+    <div style="position:absolute;left:96px;top:128px;width:560px;z-index:2">
+      <div class="mono" style="font-size:15px;letter-spacing:.2em;color:#8d9099;display:flex;align-items:center;gap:10px"><i style="width:8px;height:8px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 12px #3ecf8e"></i>SHIPPED · FIRST UPDATE</div>
+      <div class="serif" style="font-size:86px;line-height:.98;margin-top:20px">Now on<br><span class="gold">live prices.</span></div>
+      <div style="margin-top:30px">
+        ${item('Live market prices', 'Charts, ranges and arena grading run on real prices.')}
+        ${item('Follow any model', 'Every call from the forecasters you trust, in one place.')}
+        ${item('Weekly recap', 'Which models called it last week, and which ones missed.')}
+      </div>
+    </div>
+    <div style="position:absolute;left:720px;top:160px;perspective:1800px;z-index:1">
+      <div style="transform:rotateY(-13deg) rotateX(4deg);transform-origin:left center">
+        ${frame(1060, 40 + Math.round(968 * sx), 'Velora · Weekly recap', `<img src="shot-recap.png" style="position:absolute;width:${Math.round(2880 * sx)}px;left:${-Math.round(600 * sx)}px;top:${-Math.round(195 * sx)}px">`)}
+      </div>
+    </div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '220px'; cv.style.opacity = '.65'; terrain(cv, T_OPT);
 }
 if (type === 'post-score') {
   // a public scoreboard: good models rise, a bad one fades out

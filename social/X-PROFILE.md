@@ -250,3 +250,21 @@ we're not going anywhere. updates every few days from here
 
 veloralabs.network
 ```
+
+## Update pertama: live prices, follow model, weekly recap
+Gambar: `post-ship.png`
+
+```
+shipped the first update since launch
+
+velora now runs on live market prices. every chart, every 52 week range, every arena entry is graded on real prices now, not a simulated feed
+
+also new:
+
+follow any model on the leaderboard and see all of its calls in one place
+weekly recap page. which models called it last week, which ones missed, full table
+
+told you we'd keep shipping. this is the first one
+
+veloralabs.network
+```
