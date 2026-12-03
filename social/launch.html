@@ -216,68 +216,54 @@ function chart(t) {
   ctx.restore();
 }
 
-/* ---------- countdown clock scene ---------- */
-const STATES = ['13:59:56', '13:59:57', '13:59:58', '13:59:59', '14:00:00'];
+/* ---------- 3 · 2 · 1 · LIVE countdown scene (no clock, no date) ---------- */
+const STEPS = ['3', '2', '1', 'LIVE'];
 const TICKS = [6.95, 7.5, 8.05, 8.6];
 const mixC = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
 function clock(t) {
   const inK = eOutQuint(seg(t, 6.45, 7.15)), outK = eInCubic(seg(t, 9.05, 9.55));
   const a = inK * (1 - outK); if (a <= 0) return;
-  const cy = 600 + (1 - inK) * 50 - outK * 40;
+  const cy = 610 + (1 - inK) * 50 - outK * 40;
   ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - inK) * 10 + outK * 8).toFixed(2)}px)`;
-  // label
-  ctx.font = `500 26px ${MONO}`; ctx.letterSpacing = '8px'; ctx.fillStyle = MUTED; ctx.textAlign = 'center';
-  ctx.fillText('ELYSIUM  ·  DEC 3', W / 2 + 4, cy - 300);
-  ctx.textAlign = 'left'; ctx.letterSpacing = '0px';
-  // which state, and how far into the latest tick
+  ctx.textAlign = 'center';
+  ctx.font = `500 26px ${MONO}`; ctx.letterSpacing = '8px'; ctx.fillStyle = MUTED;
+  ctx.fillText('$VELORA  ·  ELYSIUM', W / 2 + 4, cy - 330);
+  ctx.letterSpacing = '0px';
+  // which step, and how far into the latest change
   let i = 0; for (const tk of TICKS) if (t >= tk) i++;
-  const k = i ? eOutCubic(seg(t, TICKS[i - 1], TICKS[i - 1] + .34)) : 1;
-  const prev = STATES[Math.max(0, i - 1)], cur = STATES[i];
+  i = Math.max(0, i - 1);
+  const tk = TICKS[i], k = eOutCubic(seg(t, tk, tk + .34));
+  const prev = i ? STEPS[i - 1] : null, cur = STEPS[i];
   const gold = eOutCubic(seg(t, 8.6, 8.95));
-  ctx.font = `500 230px ${MONO}`;
-  const cw = ctx.measureText('0').width, tot = cw * 8, utcGap = 40;
-  ctx.font = `500 46px ${MONO}`; const uw = ctx.measureText('UTC').width;
-  const x0 = W / 2 - (tot + utcGap + uw) / 2, rowH = 230;
-  // burst of light behind the digits at 14:00
+  const boxW = 760, boxH = 300, rowH = 300;
+  // burst of light at LIVE
   const burst = seg(t, 8.6, 9.6);
   if (burst > 0) {
-    const g = ctx.createRadialGradient(W / 2, cy - 80, 0, W / 2, cy - 80, 900);
-    g.addColorStop(0, `rgba(232,196,124,${.22 * Math.sin(Math.PI * Math.min(1, burst * 1.6 + .0)) * (1 - burst * .5)})`); g.addColorStop(1, 'rgba(232,196,124,0)');
+    const g = ctx.createRadialGradient(W / 2, cy - 100, 0, W / 2, cy - 100, 900);
+    g.addColorStop(0, `rgba(232,196,124,${.22 * Math.sin(Math.PI * Math.min(1, burst * 1.6)) * (1 - burst * .5)})`); g.addColorStop(1, 'rgba(232,196,124,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
-  // digits roll like a split counter
-  ctx.save(); ctx.beginPath(); ctx.rect(x0 - 20, cy - 186, tot + 40, 214); ctx.clip();
-  ctx.font = `500 230px ${MONO}`;
-  for (let p = 0; p < 8; p++) {
-    const x = x0 + p * cw, n = cur[p], o = prev[p];
-    const colNew = mixC([237, 237, 234], [232, 196, 124], gold);
-    if (n === o || k >= 1) { ctx.globalAlpha = a; ctx.fillStyle = colNew; ctx.fillText(n, x, cy); continue; }
-    const d = rowH * .78;
-    ctx.globalAlpha = a * (1 - k); ctx.fillStyle = INK; ctx.fillText(o, x, cy - k * d);
-    ctx.globalAlpha = a * k; ctx.fillStyle = colNew; ctx.fillText(n, x, cy + (1 - k) * d);
+  // rolling numeral, clipped to its window
+  ctx.save(); ctx.beginPath(); ctx.rect(W / 2 - boxW / 2, cy - 212, boxW, 250); ctx.clip();
+  const fontFor = s => s === 'LIVE' ? `italic 400 250px ${SERIF}` : `500 280px ${MONO}`;
+  const colFor = s => s === 'LIVE' ? mixC([237, 237, 234], [232, 196, 124], gold) : INK;
+  const d = rowH * .85;
+  if (prev && k < 1) {
+    ctx.globalAlpha = a * (1 - k); ctx.font = fontFor(prev); ctx.fillStyle = colFor(prev); ctx.fillText(prev, W / 2, cy - k * d);
   }
+  ctx.globalAlpha = a * (prev ? k : 1); ctx.font = fontFor(cur); ctx.fillStyle = colFor(cur);
+  ctx.fillText(cur, W / 2, cy + (prev ? (1 - k) * d : 0));
   ctx.restore();
-  ctx.globalAlpha = a; ctx.font = `500 46px ${MONO}`; ctx.fillStyle = MUTED; ctx.fillText('UTC', x0 + tot + utcGap, cy);
-  // underline that sweeps once per tick
-  const lineY = cy + 60;
-  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x0, lineY, tot + utcGap + uw, 2);
-  const prog = clamp((t - 6.95) / (8.6 - 6.95));
-  ctx.fillStyle = mixC([237, 237, 234], [232, 196, 124], gold); ctx.fillRect(x0, lineY, (tot + utcGap + uw) * eInOut(prog), 2);
-  // ring pulse and LIVE pill
+  // progress line under the numeral
+  const lineY = cy + 70, lw = 560, lx = W / 2 - lw / 2;
+  ctx.globalAlpha = a; ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(lx, lineY, lw, 2);
+  ctx.fillStyle = mixC([237, 237, 234], [232, 196, 124], gold); ctx.fillRect(lx, lineY, lw * eInOut(clamp((t - 6.95) / (8.6 - 6.95))), 2);
+  // ring pulse at LIVE
   const ring = seg(t, 8.6, 9.4);
   if (ring > 0 && ring < 1) {
     const e = eOutCubic(ring), pad = 30 + e * 90;
     ctx.globalAlpha = a * Math.pow(1 - ring, 2) * .6; ctx.strokeStyle = GOLD; ctx.lineWidth = 2;
-    rrect(x0 - pad, cy - 200 - pad * .5, tot + utcGap + uw + pad * 2, 290 + pad, 28 + pad * .3); ctx.stroke();
-  }
-  const pk = eOutQuint(seg(t, 8.7, 9.15));
-  if (pk > 0) {
-    ctx.globalAlpha = a * pk; const pw = 190, ph = 60, px = W / 2 - pw / 2, py = lineY + 54 + (1 - pk) * 20;
-    ctx.fillStyle = 'rgba(62,207,142,.12)'; rrect(px, py, pw, ph, 30); ctx.fill();
-    ctx.strokeStyle = 'rgba(62,207,142,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
-    const blink = .55 + .45 * Math.cos((t - 8.7) * 6);
-    ctx.fillStyle = `rgba(62,207,142,${blink})`; ctx.beginPath(); ctx.arc(px + 40, py + ph / 2, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.font = `500 26px ${MONO}`; ctx.letterSpacing = '6px'; ctx.fillStyle = '#3ecf8e'; ctx.fillText('LIVE', px + 66, py + 40);
+    rrect(W / 2 - boxW / 2 - pad, cy - 260 - pad * .5, boxW + pad * 2, 360 + pad, 28 + pad * .3); ctx.stroke();
   }
   ctx.restore();
 }
@@ -307,7 +293,7 @@ function frame(t) {
   words([{ text: '$VELORA', font: `500 150px ${MONO}`, ls: '4px', gap: 0 }], W / 2, 560, t, 3.3, 0, out2);
   words([{ text: 'goes', font: `400 120px ${SERIF}`, ls: '-3px', gap: 30 }, { text: 'live', font: `italic 400 120px ${SERIF}`, color: GOLD, ls: '-3px' }, { text: 'today.', font: `400 120px ${SERIF}`, ls: '-3px' }], W / 2, 700, t, 3.7, .12, out2);
   const sub = eOutCubic(seg(t, 4.6, 5.4)) * (1 - eInCubic(seg(t, 5.9, 6.35)));
-  line('Elysium   ·   Dec 3   ·   14:00 UTC', `400 30px ${MONO}`, '#a9acb4', W / 2, 800, sub, (1 - sub) * 16, '1px');
+  line('Elysium', `400 30px ${MONO}`, '#a9acb4', W / 2, 800, sub, (1 - sub) * 16, '1px');
 
   clock(t);
 
@@ -342,7 +328,7 @@ function render(t) {
 }
 window.render = render; window.DUR = DUR;
 window.ready = (async () => {
-  await Promise.all([`400 136px Newsreader`, `italic 400 136px Newsreader`, `400 36px Inter`, `500 116px "JetBrains Mono"`, `400 26px "JetBrains Mono"`, `500 230px "JetBrains Mono"`, `500 150px "JetBrains Mono"`, `400 120px Newsreader`, `italic 400 120px Newsreader`].map(f => document.fonts.load(f)));
+  await Promise.all([`400 136px Newsreader`, `italic 400 136px Newsreader`, `400 36px Inter`, `500 116px "JetBrains Mono"`, `400 26px "JetBrains Mono"`, `500 280px "JetBrains Mono"`, `italic 400 250px Newsreader`, `500 150px "JetBrains Mono"`, `400 120px Newsreader`, `italic 400 120px Newsreader`].map(f => document.fonts.load(f)));
   await document.fonts.ready; render(0); return true;
 })();
 if (location.search.includes('play')) window.ready.then(() => { const s = performance.now(); (function loop(n) { frame(((n - s) / 1000) % DUR); requestAnimationFrame(loop); })(s); });
