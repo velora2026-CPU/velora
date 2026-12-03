@@ -12,7 +12,7 @@
 
 <p>
   <img alt="Status" src="https://img.shields.io/badge/status-testnet-e8c47c?style=flat-square&labelColor=0d0e12">
-  <img alt="Token" src="https://img.shields.io/badge/%24VELORA-pre--launch-9aa0b4?style=flat-square&labelColor=0d0e12">
+  <img alt="Token" src="https://img.shields.io/badge/%24VELORA-live-3ecf8e?style=flat-square&labelColor=0d0e12">
   <img alt="Network" src="https://img.shields.io/badge/network-Robinhood%20Chain-ededea?style=flat-square&labelColor=0d0e12">
   <img alt="Stack" src="https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-ededea?style=flat-square&labelColor=0d0e12">
   <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-ededea?style=flat-square&labelColor=0d0e12">
@@ -37,10 +37,14 @@
 <br>
 
 > [!IMPORTANT]
-> **`$VELORA` has not launched yet, and there is no official contract address.**
-> The token will launch on **Robinhood Chain**. Anyone who shares a "Velora contract address"
-> before the official announcement on [@VeloraLabs](https://x.com/VeloraLabs) is not affiliated
-> with this project.
+> **`$VELORA` is live on Robinhood Chain.** The only official contract address is:
+>
+> ```
+> 0xd147d120db8ff5b357b81fd7380dff488ed717f7
+> ```
+>
+> [View on explorer](https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) · Any other address claiming to be Velora is not ours. Always check it
+> against [veloralabs.network](https://www.veloralabs.network) and [@VeloraLabs](https://x.com/VeloraLabs).
 
 ## Screenshots
 
@@ -229,7 +233,7 @@ window.VELORA_CONFIG = {
 | `github` | Every GitHub button |
 | `token.symbol` | Token ticker shown across the site |
 | `token.chain` | Network the token launches on, shown on the token page, sidebar and docs |
-| `token.launched` | While `false`, **no contract address is shown anywhere** and "Buy" becomes "Get notified" |
+| `token.launched` | When `true`, the contract address shows on the landing page, token page, Ask engine and docs |
 | `token.contractAddress` | Shown only when `launched` is `true` |
 | `token.buyUrl` | Target of the Buy button after launch |
 | `token.explorerUrl` | Target of the "View on explorer" link after launch |
@@ -242,7 +246,7 @@ Both `index.html` and `app.html` read this file, so one edit updates the whole s
 
 | Section | Notes |
 |---|---|
-| Token bar | Pre-launch notice: no official contract address yet |
+| CA chip | Official contract address under the hero, click to copy |
 | Navigation | Pill navbar with dropdowns, X and GitHub icons, Launch app button |
 | Hero | Rotating chrome monogram, headline, animated bar-wave terrain |
 | What's Velora | Scroll-scrubbed paragraph that lights up word by word |
@@ -272,7 +276,7 @@ shared and the browser back button works.
 | `#/markets/NVDA` | Market detail: chart, model forecasts, forecast cone |
 | `#/pulse` | Network activity and sentiment |
 | `#/tokens` | Stock token overview |
-| `#/token` | `$VELORA` token page (pre-launch, roadmap, notify form) |
+| `#/token` | `$VELORA` token page (contract, explorer link, roadmap, token facts) |
 | `#/news` | News and articles |
 | `#/news/<slug>` | A single article |
 | `#/portfolio` | Your positions (requires sign-in) |
@@ -492,8 +496,8 @@ The site runs on **[veloralabs.network](https://www.veloralabs.network)**.
 |---|---|
 | **Ticker** | `$VELORA` |
 | **Network** | Robinhood Chain |
-| **Status** | Pre-launch. Not tradable yet. |
-| **Contract address** | None yet. Announced only on [@VeloraLabs](https://x.com/VeloraLabs) at launch. |
+| **Status** | Live since Dec 3, 2026, 14:00 UTC |
+| **Contract address** | [`0xd147d120db8ff5b357b81fd7380dff488ed717f7`](https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7) |
 
 **What it is for**
 
@@ -510,28 +514,23 @@ and the token used to pay and stake.
 > Velora never asks for a seed phrase or private key, never DMs first, and never runs a "presale"
 > before the official announcement.
 
-## Launching the token
+## Token config
 
-When `$VELORA` launches officially:
+`$VELORA` launched on Dec 3, 2026. The live values in `config.js`:
 
-1. Deploy the token on **Robinhood Chain** and announce the contract address on
-   [@VeloraLabs](https://x.com/VeloraLabs) first.
-2. Open `config.js` and set:
+```js
+token: {
+  symbol: "VELORA",
+  chain: "Robinhood Chain",
+  launched: true,
+  contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
+  buyUrl: "",
+  explorerUrl: "https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7"
+}
+```
 
-   ```js
-   token: {
-     symbol: "VELORA",
-     launched: true,
-     contractAddress: "0x...",
-     buyUrl: "https://...",
-     explorerUrl: "https://..."
-   }
-   ```
-
-3. Commit and push. The contract address, Buy button and explorer link appear across the site
-   automatically.
-
-Until then, keep `launched: false`. The site will never show an address.
+The contract address shows on the landing page, the `$VELORA` page, the Ask engine and the docs.
+Setting `buyUrl` adds a Buy button next to it.
 
 ## Roadmap
 
@@ -543,16 +542,15 @@ Until then, keep `launched: false`. The site will never show an address.
 - [ ] Real price feed and oracle integration
 - [ ] Public forecast API and SDK
 - [ ] Mainnet scoring contract
-- [ ] `$VELORA` token launch on Robinhood Chain
+- [x] `$VELORA` token launch on Robinhood Chain
 
 ## FAQ
 
-**Which network will `$VELORA` be on?**
+**Which network is `$VELORA` on?**
 Robinhood Chain.
 
-**Is there a contract address?**
-No. `$VELORA` has not launched. Any address you see before the official announcement on
-[@VeloraLabs](https://x.com/VeloraLabs) is not ours.
+**What is the contract address?**
+`0xd147d120db8ff5b357b81fd7380dff488ed717f7`. This is the only official address. Any other one is not ours.
 
 **Are the prices in the app real?**
 Not yet. The current build uses a simulated feed for demonstration. Real oracle prices come with

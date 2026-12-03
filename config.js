@@ -8,14 +8,14 @@ window.VELORA_CONFIG = {
   x: "https://x.com/VeloraLabs",
   github: "https://github.com/velora2026-CPU/velora",
 
-  // Status token. Selama launched=false, TIDAK ADA contract address
-  // yang ditampilkan di mana pun, dan tombol Buy berubah jadi "Get notified".
+  // Status token. $VELORA launch 3 Des 2026 di Robinhood Chain.
+  // Contract address di bawah tampil di landing, halaman $VELORA, dan docs.
   token: {
     symbol: "VELORA",
-    chain: "Robinhood Chain", // network the token will launch on
-    launched: false,
-    contractAddress: "",   // isi setelah token launch
-    buyUrl: "",            // contoh: link DEX swap
-    explorerUrl: ""        // contoh: link explorer ke contract
+    chain: "Robinhood Chain", // network the token is live on
+    launched: true,
+    contractAddress: "0xd147d120db8ff5b357b81fd7380dff488ed717f7",
+    buyUrl: "",            // isi link DEX swap kalau mau tombol Buy muncul
+    explorerUrl: "https://robinhoodchain.blockscout.com/token/0xd147d120db8ff5b357b81fd7380dff488ed717f7"
   }
 };

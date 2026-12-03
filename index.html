@@ -94,6 +94,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero .ctas{display:flex;gap:12px;justify-content:center;margin-top:30px;opacity:0;animation:fadeUp 1s 1.1s forwards}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .hero .ctas{position:relative;z-index:3}
+.ca-chip{position:relative;z-index:3;display:inline-flex;align-items:center;gap:10px;margin:22px auto 0;padding:8px 8px 8px 14px;border:1px solid var(--line2,rgba(255,255,255,.12));border-radius:999px;background:rgba(14,15,19,.7);backdrop-filter:blur(8px);color:var(--muted);font:500 12px 'JetBrains Mono',monospace;letter-spacing:.02em;cursor:pointer;opacity:0;animation:fadeUp 1s 1.3s forwards;transition:border-color .2s}
+.ca-chip:hover{border-color:rgba(232,196,124,.45)}
+.ca-chip[hidden]{display:none}
+.ca-chip .dot{width:7px;height:7px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 3px rgba(62,207,142,.18)}
+.ca-chip .lbl{color:var(--text,#ededea);letter-spacing:.08em}
+.ca-chip code{font:inherit;color:#e8c47c}
+.ca-chip .cp{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--text,#ededea)}
+.hero-copy{display:flex;flex-direction:column;align-items:center}
+.hero-copy>*{max-width:100%}
 .hero-canvas-wrap{position:relative;height:130vh;margin-top:10px}
 #bars{position:sticky;top:0;width:100%;height:100vh;display:block;-webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%)}
 .hero-canvas-wrap::before{content:"";position:absolute;inset:0 0 auto;height:200px;background:linear-gradient(var(--bg),transparent);z-index:1;pointer-events:none}
@@ -396,6 +405,7 @@ body.menu-open .mmenu{display:flex}
     <a class="btn btn-solid btn-lg" href="app.html#/ask">Launch app</a>
     <a class="btn btn-ghost btn-lg" href="app.html#/docs">Read the docs →</a>
   </div>
+  <button class="ca-chip" id="caChip" type="button" hidden aria-label="Copy contract address"><span class="dot"></span><span class="lbl">$VELORA CA</span><code id="caText"></code><span class="cp">Copy</span></button>
   </div>
   <div class="hero-canvas-wrap"><canvas id="bars"></canvas></div>
 </header>
@@ -618,6 +628,9 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clea
 /* external links from config.js */
 const CFG=window.VELORA_CONFIG||{};
 $$('[data-link]').forEach(a=>{const u=CFG[a.dataset.link];if(u){a.href=u;a.target='_blank';a.rel='noopener'}});
+/* official contract address, shown only once the token is live */
+{const T=CFG.token||{},ca=T.contractAddress;if(T.launched&&ca){const c=$('#caChip'),fit=()=>{$('#caText').textContent=innerWidth<640?ca.slice(0,6)+'…'+ca.slice(-4):ca};fit();addEventListener('resize',fit);c.hidden=false;
+  c.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(ca):Promise.reject()).then(()=>toast('Contract address copied')).catch(()=>{const i=document.createElement('textarea');i.value=ca;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('Contract address copied')})}}}
 /* mobile menu */
 $('.burger').onclick=()=>document.body.classList.toggle('menu-open');
 $$('.mmenu a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('menu-open')));

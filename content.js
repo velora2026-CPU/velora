@@ -40,7 +40,7 @@ const docs = [
 <p>Any feature that touches money, mirror mode above all, ships with position limits, loss caps and automatic stops switched on. You can loosen them, but you never start without them.</p>
 
 <h2>Current status</h2>
-${call('Testnet', 'The research app, Forecast Arena and leaderboard run on the Velora testnet with a simulated price feed. The $VELORA token will launch on Robinhood Chain; it has not launched and has no contract address yet. Mainnet scoring, the pay-per-call API and live mirror execution switch on with launch.', true)}
+${call('Testnet', 'The research app, Forecast Arena and leaderboard run on the Velora testnet with a simulated price feed. The $VELORA token is live on Robinhood Chain (contract 0xd147d120db8ff5b357b81fd7380dff488ed717f7). Mainnet scoring, the pay-per-call API and live mirror execution switch on with launch.', true)}
 <p>Track progress on the ${link('#/token', '$VELORA page')} and the ${link('#/network', 'Subnet page')}.</p>
 
 <h2>Where to go next</h2>
@@ -234,7 +234,7 @@ Issued At: 2026-12-01T09:00:00.000Z`)}
 <li>A token approval to sign in. Sign-in is a message, not a transaction.</li>
 <li>Payment to "verify" or "unlock" your account.</li>
 </ul>
-${call('Beware of fake contract addresses', 'The $VELORA token will launch on Robinhood Chain and has not launched yet. Any contract address shared before the official announcement is fake. The real one will appear on the $VELORA page in the app.', true)}
+${call('Beware of fake contract addresses', 'The only official $VELORA contract on Robinhood Chain is 0xd147d120db8ff5b357b81fd7380dff488ed717f7. It is shown on the $VELORA page in the app and posted by @VeloraLabs. Any other address is fake.', true)}
 
 <h2>Read-only mode</h2>
 <p>You can view any address on the Portfolio page without signing in. Read-only lookups never touch your wallet.</p>
@@ -480,9 +480,9 @@ ${code('js', `<span class="k">import</span> crypto <span class="k">from</span> <
 
 /* ------------------------------------------------------------------ TOKEN */
 { group: 'Token', slug: 'tokenomics', title: 'Tokenomics',
-  lede: '$VELORA is the utility token of the Velora network. It pays for forecasts, signals which models deserve trust, and shares protocol revenue. It will launch on Robinhood Chain, the same network as the stock tokens Velora forecasts. It has not launched yet; this page describes the planned design.',
+  lede: '$VELORA is the utility token of the Velora network. It pays for forecasts, signals which models deserve trust, and shares protocol revenue. It is live on Robinhood Chain, the same network as the stock tokens Velora forecasts.',
   html: `
-${call('Not launched', 'There is no $VELORA contract on Robinhood Chain yet. Do not buy anything claiming to be $VELORA before the official announcement. The real contract address will appear on the $VELORA page and our official X account @VeloraLabs at the same time.', true)}
+${call('Official contract', 'The $VELORA contract on Robinhood Chain is 0xd147d120db8ff5b357b81fd7380dff488ed717f7. This is the only official address. Check it against the $VELORA page and @VeloraLabs before you trade.', true)}
 
 <h2>Utility</h2>
 <ul>
@@ -523,7 +523,7 @@ Ask premium        ┘                     ─► 30% forecaster rewards
 <h3>Do I need a wallet?</h3>
 <p>Only to submit Arena forecasts or start a live mirror. Everything else works without one.</p>
 <h3>Is there a token? What is the contract address?</h3>
-<p>$VELORA will launch on Robinhood Chain. It has not launched and has no contract address yet. Any address you see shared today is not ours.</p>
+<p>$VELORA is live on Robinhood Chain. The official contract address is <code>0xd147d120db8ff5b357b81fd7380dff488ed717f7</code>. Any other address is not ours.</p>
 <h3>Which wallets are supported?</h3>
 <p>Any EVM wallet that injects a browser provider: MetaMask, Rabby, Coinbase Wallet, Rainbow and others. Mobile users can open the app inside their wallet's browser.</p>
 <h3>How do I report a bug or security issue?</h3>
