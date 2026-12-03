@@ -1165,6 +1165,14 @@ PAGES.legal = (v, parts) => {
 PAGES.notfound = v => { v.innerHTML = `<div class="page"><div class="empty" style="max-width:560px;margin:60px auto"><div class="ic">?</div><div><h4>Page not found</h4><p>That page does not exist. <a href="#/ask" style="color:var(--c1)">Back to Ask →</a></p></div></div></div>`; };
 
 /* ------------------------------------------------------------------ boot */
+/* sidebar token card + top pill follow config.js */
+if (TOKEN.launched && TOKEN.contractAddress) {
+  $('#tokcard') && ($('#tokcard').innerHTML = `<div class="h">$${TOKEN.symbol} <span class="badge" style="color:var(--up);border-color:color-mix(in srgb,var(--up) 40%,transparent)">LIVE</span></div>
+    <p>Live on ${TOKEN.chain || 'Robinhood Chain'}. Official contract <span class="mono" style="color:var(--text)">${short(TOKEN.contractAddress)}</span>. Any other address is not ours.</p>
+    <div class="row"><button class="btn sm solid" style="flex:1" id="tcCopy">Copy CA</button>${TOKEN.buyUrl ? `<a class="btn sm" style="flex:1" target="_blank" rel="noopener" href="${esc(TOKEN.buyUrl)}">Buy ↗</a>` : `<a class="btn sm" style="flex:1" href="#/token">Details</a>`}</div>`);
+  $('#tcCopy') && ($('#tcCopy').onclick = () => copy(TOKEN.contractAddress, 'Contract address copied'));
+  $('#tokpill') && ($('#tokpill').innerHTML = `<span class="dot"></span>$${TOKEN.symbol} · live`);
+}
 renderAcct(); renderTicker(); renderStatus();
 Promise.race([loadLive(), new Promise(r => setTimeout(r, 2500))]).then(() => { renderTicker(); renderStatus(); route(); });
 })();
