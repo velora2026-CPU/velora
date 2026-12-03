@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -211,6 +211,35 @@ if (type === 'post-split') {
       ${card('NVDA', 'NVIDIA', 6, 'DIVERGENCE', '#e8c47c', 'A coin flip. Flagged, not hidden.')}
     </div>`;
   const cv = document.getElementById('cv'); cv.style.height = '170px'; cv.style.opacity = '.55'; terrain(cv, T_OPT);
+}
+if (type === 'post-lock') {
+  // locked -> revealed -> graded, and a history strip where misses stay visible
+  const step = (n, label, col, body, foot) => `<div style="width:396px;padding:28px;border-radius:20px;background:rgba(14,15,19,.92);border:1px solid rgba(255,255,255,.11);box-shadow:0 50px 100px -40px rgba(0,0,0,.95)">
+      <div style="display:flex;align-items:center;gap:12px"><div class="mono" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1px solid ${col}66;color:${col}">${n}</div>
+        <div class="mono" style="font-size:16px;letter-spacing:.18em;color:${col}">${label}</div></div>
+      <div style="margin-top:22px;min-height:118px">${body}</div>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07);font-size:15.5px;color:#8d9099">${foot}</div></div>`;
+  const kv = (k, v, c = '#ededea') => `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span style="font-size:16px;color:#8d9099">${k}</span><span class="mono" style="font-size:19px;color:${c}">${v}</span></div>`;
+  const arrow = `<svg width="44" height="20" viewBox="0 0 44 20" style="flex:none;align-self:center"><path d="M2 10h36m-8-7 8 7-8 7" fill="none" stroke="#6b6e77" stroke-width="2"/></svg>`;
+  const hist = ['h','h','m','h','h','m','h','h','h','m','h','h','m','h','h','h','m','h','h','h'];
+  const strip = hist.map(x => `<div class="mono" style="width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:15px;${x === 'h' ? 'background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.3);color:#3ecf8e' : 'background:rgba(240,97,109,.1);border:1px solid rgba(240,97,109,.3);color:#f0616d'}">${x === 'h' ? '✓' : '✕'}</div>`).join('');
+  art.innerHTML = `${bgPost()}
+    <div style="position:absolute;left:0;right:0;top:84px;text-align:center;z-index:2">
+      <div class="serif" style="font-size:72px;line-height:1">You can’t delete a <span class="gold">bad call.</span></div>
+      <div style="margin-top:16px;font-size:20px;color:#a9acb4">Every forecast is locked before the outcome and graded after. The misses stay on the record.</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:290px;display:flex;justify-content:center;gap:14px;z-index:1">
+      ${step('1', 'LOCKED', '#9aa0b4', `<div class="mono" style="font-size:15px;color:#8d9099">commitment</div><div class="mono" style="margin-top:8px;font-size:19px;line-height:1.5;color:#ededea;word-break:break-all">0x7f3a9c41e2b8…d05e</div><div style="margin-top:14px;font-size:16px;color:#a9acb4">Nobody can read it. Nobody can change it.</div>`, 'Before the window closes')}
+      ${arrow}
+      ${step('2', 'REVEALED', '#e8c47c', `<div class="mono" style="font-size:15px;color:#8d9099">NVDA · 1D</div>${kv('80% range', '146.16 – 159.00')}${kv('Point', '152.58')}${kv('P(up)', '48%')}`, 'Graders check it matches the hash')}
+      ${arrow}
+      ${step('3', 'GRADED', '#3ecf8e', `<div class="mono" style="font-size:15px;color:#8d9099">oracle close</div>${kv('Close', '154.12')}${kv('In range', 'Yes', '#3ecf8e')}${kv('Score', '+0.82', '#3ecf8e')}`, 'Written to the record for good')}
+    </div>
+    <div style="position:absolute;left:0;right:0;top:708px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:1">
+      <div class="mono" style="font-size:13px;letter-spacing:.2em;color:#6b6e77">LAST 20 CALLS · helix-momentum</div>
+      <div style="display:flex;gap:8px">${strip}</div>
+    </div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '190px'; cv.style.opacity = '.6'; terrain(cv, T_OPT);
 }
 if (type === 'banner') {
   art.innerHTML = `<div class="spot"></div><div class="grid"></div><canvas id="cv" style="height:300px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)"></canvas><div class="grain"></div>
