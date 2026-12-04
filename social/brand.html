@@ -34,7 +34,7 @@ canvas{position:absolute;left:0;bottom:0;width:100%}
 <script>
 const type = new URLSearchParams(location.search).get('type') || 'profile';
 const art = document.getElementById('art');
-const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900], 'post-progress': [1600, 900], 'post-ship': [1600, 900] }[type];
+const SIZE = { profile: [400, 400], banner: [1500, 500], og: [1200, 630], logo: [1000, 240], 'logo-light': [1000, 240], 'post-live': [1600, 900], 'post-ask': [1600, 900], 'post-noca': [1600, 900], 'post-launch': [1600, 900], 'post-score': [1600, 900], 'post-split': [1600, 900], 'post-lock': [1600, 900], 'post-app': [1600, 900], 'post-build': [1600, 900], 'post-progress': [1600, 900], 'post-ship': [1600, 900], 'post-still': [1600, 900] }[type];
 art.style.width = SIZE[0] + 'px'; art.style.height = SIZE[1] + 'px';
 
 function mark(size, x, y, rotY, rotX) {
@@ -222,6 +222,26 @@ if (type === 'post-ship') {
       </div>
     </div>`;
   const cv = document.getElementById('cv'); cv.style.height = '220px'; cv.style.opacity = '.65'; terrain(cv, T_OPT);
+}
+if (type === 'post-still') {
+  const card = (n, t, d) => `<div style="flex:1;padding:28px 30px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(14,15,19,.84);backdrop-filter:blur(8px)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:14px;color:#5d616b;letter-spacing:.1em">${n}</span>
+        <span class="mono" style="font-size:12.5px;letter-spacing:.18em;color:#3ecf8e;display:inline-flex;align-items:center;gap:8px"><i style="width:7px;height:7px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 10px #3ecf8e"></i>LIVE</span></div>
+      <div class="serif" style="font-size:38px;line-height:1.05;margin-top:20px">${t}</div>
+      <div style="font-size:16.5px;line-height:1.5;color:#a9acb4;margin-top:10px">${d}</div></div>`;
+  art.innerHTML = `${bgPost()}
+    ${mark(84, 758, 52, -24, 6)}
+    <div style="position:absolute;left:0;right:0;top:170px;text-align:center;z-index:2">
+      <div class="mono" style="font-size:15px;letter-spacing:.24em;color:#8d9099">VELORA · DAY TWO</div>
+      <div class="serif" style="font-size:100px;line-height:1;margin-top:18px">Still here. <span class="gold">Still building.</span></div>
+    </div>
+    <div style="position:absolute;left:110px;right:110px;top:400px;display:flex;gap:24px;z-index:2">
+      ${card('01', 'Live market prices', 'Charts, ranges and arena grading run on real prices.')}
+      ${card('02', 'Follow any model', 'Every call from the forecasters you trust, in one place.')}
+      ${card('03', 'Weekly recap', 'Which models called it, and which ones missed.')}
+    </div>
+    <div class="mono" style="position:absolute;left:0;right:0;top:700px;text-align:center;font-size:15px;letter-spacing:.14em;color:#8d9099;z-index:2">MORE THIS WEEK &nbsp;·&nbsp; SMALL TEAM &nbsp;·&nbsp; STEADY PACE</div>`;
+  const cv = document.getElementById('cv'); cv.style.height = '200px'; cv.style.opacity = '.6'; terrain(cv, T_OPT);
 }
 if (type === 'post-score') {
   // a public scoreboard: good models rise, a bad one fades out
